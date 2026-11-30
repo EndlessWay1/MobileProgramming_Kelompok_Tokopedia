@@ -49,12 +49,6 @@ class ReelSkeleton extends StatelessWidget {
                   SizedBox(height: 16),
 
                   Bone.circle(size: 28),
-                  SizedBox(height: 5),
-                  Bone(
-                    width: 20,
-                    height: 8,
-                    borderRadius: BorderRadius.all(Radius.circular(6)),
-                  ),
                 ],
               ),
             ),
