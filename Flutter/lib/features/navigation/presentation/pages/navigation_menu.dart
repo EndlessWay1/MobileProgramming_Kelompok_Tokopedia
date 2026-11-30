@@ -42,7 +42,7 @@ class _NavigationMenuState extends State<NavigationMenu> {
       case 0:
         return const HomePage();
       case 1:
-        return const ReelsPage();
+        return ReelsPage(isSelected: _selectedIndex == 1);
       case 2:
         return const NotificationPage();
       case 3:

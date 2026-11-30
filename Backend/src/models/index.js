@@ -11,6 +11,7 @@ import config from '../core/config.js';
 import loggerFactory from '../core/logger.js';
 
 import { seedItems } from '../api/components/items/items-seed.js';
+import { seedVideoPosts } from '../api/components/comments/comment-seed.js';
 
 const logger = loggerFactory('app');
 
@@ -21,11 +22,13 @@ try {
   await mongoose.connect(connectionString.toString());
 
   await seedItems(mongoose);
+  await seedVideoPosts(mongoose);
 
   logger.info('Successfully connected to MongoDB');
   // logger.info(`Connecting to: ${connectionString.toString()}`);
 } catch (err) {
   logger.error('MongoDB connection failed:', err);
+  logger.error(err.stack);
   process.exit(1);
 }
 

@@ -6,8 +6,9 @@ import 'dart:math';
 
 class ReelManager extends StatefulWidget {
   final List<ShoppingItem> shopping_item;
+  final bool isSelected;
 
-  const ReelManager({super.key, required this.shopping_item});
+  const ReelManager({super.key, required this.shopping_item, required this.isSelected});
 
   @override
   State<ReelManager> createState() => _ReelManagerState();
@@ -47,7 +48,7 @@ class _ReelManagerState extends State<ReelManager> {
       itemBuilder: (context, index) {
         return ReelVideo(
           key: ValueKey(itemsAvail[index].id),
-          isActive: index == currentPage,
+          isActive: widget.isSelected,
           initialStats:
               // The number is randomized, to visualized the fetching data from backend, and make the data more real
               ReelStats(
