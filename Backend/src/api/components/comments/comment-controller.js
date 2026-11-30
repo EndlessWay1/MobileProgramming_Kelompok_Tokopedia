@@ -1,23 +1,23 @@
 import mongoose from 'mongoose';
 
 import {
-  getItems,
-  createItem,
-  updateItem,
-  deleteItem,
+  getVideoById,
+  getComments,
+  createComment,
+  findComment,
+  editLikeComment,
+  createReply,
+  findReply,
+  editLikeReply,
+  editVideoLikesById,
 } from './comment-service.js';
 
 // Get item by ID
 const findVideo = async (req, res) => {
   try {
-    const { id } = req.params;
+    console.log('INFO ROUTE REACHED:', req.params.id);
 
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid item ID',
-      });
-    }
+    const { id } = req.params;
 
     const item = await getVideoById(id);
 
@@ -59,7 +59,7 @@ const likeVideo = async (req, res) => {
       });
     }
 
-    const video = await editLikesById(id, add);
+    const video = await editVideoLikesById(id, add);
 
     if (!video) {
       return res.status(404).json({
@@ -85,13 +85,6 @@ const filterComments = async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid video ID',
-      });
-    }
-
     const result = await getComments(id, req.query);
 
     res.status(200).json({
@@ -110,13 +103,6 @@ const makeComment = async (req, res) => {
   try {
     const { id } = req.params;
     const { author, content } = req.body;
-
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid video ID',
-      });
-    }
 
     if (!author?.trim() || !content?.trim()) {
       return res.status(400).json({
@@ -142,7 +128,8 @@ const makeComment = async (req, res) => {
       message: error.message,
     });
   }
-};const likeComment = async (req, res) => {
+};
+const likeComment = async (req, res) => {
   try {
     const { id } = req.params;
     const { add } = req.body;

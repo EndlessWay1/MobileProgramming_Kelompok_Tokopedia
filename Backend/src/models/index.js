@@ -21,8 +21,8 @@ connectionString.pathname += config.database.name;
 try {
   await mongoose.connect(connectionString.toString());
 
-  await seedItems(mongoose);
-  await seedVideoPosts(mongoose);
+  // await seedItems(mongoose);
+  // await seedVideoPosts(mongoose);
 
   logger.info('Successfully connected to MongoDB');
   // logger.info(`Connecting to: ${connectionString.toString()}`);
