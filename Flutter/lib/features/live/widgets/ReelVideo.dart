@@ -34,7 +34,6 @@ class ReelVideo extends StatefulWidget {
     this.isActive = true,
     required this.initialStats,
     required this.item,
-    // required this.statsStream,
   });
 
   @override
