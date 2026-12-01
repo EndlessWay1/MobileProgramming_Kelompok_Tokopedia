@@ -9,6 +9,8 @@ import 'package:aplikasi_tokped/features/coin/presentation/widgets/coin_bar.dart
 import 'package:aplikasi_tokped/features/voucher/data/voucher_controller.dart';
 import 'package:aplikasi_tokped/features/voucher/presentation/pages/widget/voucher_bar.dart';
 import 'package:aplikasi_tokped/features/search/data/search_history_controller.dart';
+import 'package:aplikasi_tokped/features/search/data/product_filter.dart';
+import 'package:aplikasi_tokped/features/search/presentation/widgets/filter_sheet.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -21,6 +23,7 @@ class _HomePageState extends State<HomePage> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocus = FocusNode();
   String _query = '';
+  ProductFilter _productFilter = const ProductFilter();
 
   late final VoucherApi voucherApi = VoucherApi(
     '${AppConfig.baseUrl}/api',   
@@ -112,11 +115,13 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
-  // cari produk berdasarkan title produk
+  // cari produk berdasarkan title produk dan jalanin filter & sorting
   List<ShoppingItem> _filter(List<ShoppingItem> items) {
     final q = _query.trim().toLowerCase();
-    if (q.isEmpty) return items;
-    return items.where((item) => item.title.toLowerCase().contains(q)).toList();
+    final searched = q.isEmpty
+        ? items
+        : items.where((item) => item.title.toLowerCase().contains(q)).toList();
+    return _productFilter.apply(searched);
   }
 
   // harga setelah diskon
@@ -237,35 +242,95 @@ class _HomePageState extends State<HomePage> {
             );
           }
 
-          final products = _filter(snapshot.data ?? []);
+          final allItems = snapshot.data ?? [];
+          final products = _filter(allItems);
 
-          if (products.isEmpty) {
-            return const Center(
-              child: Text('Produk yang dicari tidak ditemukan'),
-            );
-          }
-
-          return RefreshIndicator(
-            onRefresh: () async {
-              _reload();
-              await _itemsFuture;
-            },
-            // Menampilkan produk dengan view grid
-            child: GridView.builder(
-              padding: const EdgeInsets.all(5),
-              itemCount: products.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                childAspectRatio: 0.60,
+          return Column(
+            children: [
+              _buildFilterBar(allItems, products.length),
+              Expanded(
+                child: products.isEmpty
+                    ? const Center(
+                        child: Text('Produk yang dicari tidak ditemukan'),
+                      )
+                    : RefreshIndicator(
+                        onRefresh: () async {
+                          _reload();
+                          await _itemsFuture;
+                        },
+                        // Menampilkan produk dengan view grid
+                        child: GridView.builder(
+                          padding: const EdgeInsets.all(5),
+                          itemCount: products.length,
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 10,
+                            mainAxisSpacing: 10,
+                            childAspectRatio: 0.60,
+                          ),
+                          itemBuilder: (context, i) =>
+                              _buildProductCard(products[i]),
+                        ),
+                      ),
               ),
-              itemBuilder: (context, i) => _buildProductCard(products[i]),
-            ),
+            ],
           );
         },
       ),
           ),
+        ],
+      ),
+    );
+  }
+
+    // baris tombol Filter & Urutan & jumlah produk
+  Widget _buildFilterBar(List<ShoppingItem> allItems, int resultCount) {
+    // daftar kategori & harga tertinggi diambil dari data produk
+    final categories = allItems
+        .map((e) => e.category)
+        .where((c) => c.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort();
+    final maxPrice = allItems.isEmpty
+        ? 1
+        : allItems.map((e) => e.price).reduce((a, b) => a > b ? a : b);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+      child: Row(
+        children: [
+          OutlinedButton.icon(
+            onPressed: () async {
+              final result = await showFilterSheet(
+                context,
+                current: _productFilter,
+                categories: categories,
+                maxPrice: maxPrice,
+              );
+              if (result != null && mounted) {
+                setState(() => _productFilter = result);
+              }
+            },
+            icon: Badge(
+              isLabelVisible: _productFilter.isActive,
+              label: Text('${_productFilter.activeCount}'),
+              child: const Icon(Icons.tune),
+            ),
+            label: const Text('Filter & Urutkan'),
+          ),
+          const Spacer(),
+          Text(
+            '$resultCount produk',
+            style: const TextStyle(color: Colors.grey),
+          ),
+          if (_productFilter.isActive)
+            TextButton(
+              onPressed: () =>
+                  setState(() => _productFilter = const ProductFilter()),
+              child: const Text('Reset'),
+            ),
         ],
       ),
     );
