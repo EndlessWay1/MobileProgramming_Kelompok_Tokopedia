@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:aplikasi_tokped/core/app_colors.dart';
 import 'package:aplikasi_tokped/features/checkout/data/order_storage.dart';
 import 'package:aplikasi_tokped/features/checkout/presentation/widgets/product_card.dart';
+import 'package:aplikasi_tokped/features/notification/data/notification_controller.dart';
+import 'package:aplikasi_tokped/features/notification/data/notification_data.dart';
+import 'package:aplikasi_tokped/features/notification/data/notification_service.dart';
 import 'package:aplikasi_tokped/features/profile/data/secure_storage.dart';
 import 'package:aplikasi_tokped/features/profile/presentation/pages/register_page.dart';
 
@@ -127,6 +130,24 @@ class _CheckoutPageState extends State<CheckoutPage> {
     );
 
     await OrderStorage.saveOrder(order);
+
+    //kirim notifikasi pesanan berhasil
+    NotificationService.createNotification(
+      storeName: items.isNotEmpty && items.first.brand.isNotEmpty 
+        ? '${items.first.brand} Official'
+        : 'Info Pesanan', 
+      title: 'Pesanan berhasil dibuat!',
+      message: 'Pembayaran sebesar Rp ${formatRp(totalBayar)} untuk $totalQty barang berhasil. Kurir $kurir sedang menyiapkan pengiriman.', 
+      category: NotificationCategory.order,
+      imageUrl: items.isNotEmpty && items.first.thumbnail.isNotEmpty
+        ? items.first.thumbnail
+        : null,
+      relatedEntityType: 'order',
+      relatedEntityId: order.id,
+      )
+        .then((_) => NotificationController.instance.refreshUnreadCount())
+        .catchError((_) {});
+
     if (!mounted) return;
 
     showDialog(
