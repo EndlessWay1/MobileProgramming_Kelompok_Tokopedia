@@ -3,10 +3,11 @@ import 'package:aplikasi_tokped/features/live/widgets/ReelsManager.dart';
 import 'package:aplikasi_tokped/models/shopping_item.dart';
 import 'package:aplikasi_tokped/utils.dart';
 import 'package:flutter/material.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 
 class ReelsPage extends StatefulWidget {
-  const ReelsPage({super.key});
+  final bool isSelected;
+
+  const ReelsPage({super.key, required this.isSelected});
 
   @override
   State<ReelsPage> createState() => _ReelsPageState();
@@ -38,7 +39,10 @@ class _ReelsPageState extends State<ReelsPage> {
               );
             } else if (snapshot.hasData) {
               // return Text(snapshot.data.toString());
-              return ReelManager(shopping_item: snapshot.data!);
+              return ReelManager(
+                shopping_item: snapshot.data!,
+                isSelected: widget.isSelected,
+              );
             } else {
               return ReelSkeleton();
             }

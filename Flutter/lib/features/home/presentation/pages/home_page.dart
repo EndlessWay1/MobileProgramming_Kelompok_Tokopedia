@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:aplikasi_tokped/models/shopping_item.dart';
 import 'package:aplikasi_tokped/utils.dart';
+import 'package:aplikasi_tokped/config.dart';
 import 'package:aplikasi_tokped/features/product/presentation/pages/product_detail_page.dart';
 import 'package:aplikasi_tokped/features/cart/data/cart_controller.dart';
 import 'package:aplikasi_tokped/features/cart/presentation/pages/cart_page.dart';
+import 'package:aplikasi_tokped/features/coin/presentation/widgets/coin_bar.dart';
+import 'package:aplikasi_tokped/features/voucher/data/voucher_controller.dart';
+import 'package:aplikasi_tokped/features/voucher/presentation/pages/widget/voucher_bar.dart';
+import 'package:aplikasi_tokped/features/search/data/search_history_controller.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -14,18 +19,99 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocus = FocusNode();
   String _query = '';
+
+  late final VoucherApi voucherApi = VoucherApi(
+    '${AppConfig.baseUrl}/api',   
+    () async => null,           
+  );
 
   // data produk dari items-seed.js
   late Future<List<ShoppingItem>> _itemsFuture = fetchShoppingItem();
 
   @override
+  void initState() {
+    super.initState();
+    SearchHistoryController.instance.addListener(_onHistoryChanged);
+    _searchFocus.addListener(_onHistoryChanged);
+    SearchHistoryController.instance.load();
+  }
+
+  @override
   void dispose() {
+    SearchHistoryController.instance.removeListener(_onHistoryChanged);
+    _searchFocus.removeListener(_onHistoryChanged);
+    _searchFocus.dispose();
     // kalo udh dihalaman yang bukan homepage, searchControllernya dibersihin
     _searchController.dispose();
     super.dispose();
   }
 
+  void _onHistoryChanged() {
+    if (mounted) setState(() {});
+  }
+
+  // riwayat tampil kalau search bar difokus, masih kosong, dan ada riwayatnya
+  bool get _showHistory =>
+      _searchFocus.hasFocus &&
+      _query.trim().isEmpty &&
+      SearchHistoryController.instance.history.isNotEmpty;
+
+  // dipanggil saat user tekan enter / tap salah satu riwayat
+  void _submitSearch(String value) {
+    final q = value.trim();
+    _searchController.text = q;
+    _searchController.selection = TextSelection.collapsed(offset: q.length);
+    setState(() => _query = q);
+    SearchHistoryController.instance.add(q);
+    _searchFocus.unfocus();
+  }
+
+  Widget _buildHistoryPanel() {
+    final items = SearchHistoryController.instance.history;
+
+    // TextFieldTapRegion bikin tap di dalam panel ga dianggap "tap di luar"
+    return TextFieldTapRegion(
+      child: Container(
+        color: Colors.white,
+        width: double.infinity,
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Riwayat pencarian',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: SearchHistoryController.instance.clear,
+                    child: const Text('Hapus semua'),
+                  ),
+                ],
+              ),
+            ),
+            for (final q in items)
+              ListTile(
+                dense: true,
+                leading: const Icon(Icons.history, color: Colors.grey),
+                title: Text(q, maxLines: 1, overflow: TextOverflow.ellipsis),
+                trailing: IconButton(
+                  icon: const Icon(Icons.close, size: 18),
+                  onPressed: () => SearchHistoryController.instance.remove(q),
+                ),
+                onTap: () => _submitSearch(q),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
   // cari produk berdasarkan title produk
   List<ShoppingItem> _filter(List<ShoppingItem> items) {
     final q = _query.trim().toLowerCase();
@@ -73,6 +159,7 @@ class _HomePageState extends State<HomePage> {
     setState(() {
       _itemsFuture = fetchShoppingItem();
     });
+    
   }
 
   @override
@@ -114,9 +201,19 @@ class _HomePageState extends State<HomePage> {
 
       // tampilin produk di halamannya
       // periksa apakah produk masih ada
-      body: FutureBuilder<List<ShoppingItem>>(
+      body: Column(
+        children: [
+          // baris koin (klaim koin) di bawah navbar
+          const CoinBar(),
+          const Divider(height: 1),
+          VoucherBar(api: voucherApi),
+          Expanded(
+            child: FutureBuilder<List<ShoppingItem>>(
         future: _itemsFuture,
         builder: (context, snapshot) {
+          // tampilkan riwayat pencarian kalau search bar sedang difokus
+          if (_showHistory) return _buildHistoryPanel();
+
           // loading
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -168,6 +265,9 @@ class _HomePageState extends State<HomePage> {
           );
         },
       ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -179,6 +279,7 @@ class _HomePageState extends State<HomePage> {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
+          SearchHistoryController.instance.add(_query);
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -253,6 +354,9 @@ class _HomePageState extends State<HomePage> {
       height: 40,
       child: TextField(
         controller: _searchController,
+        focusNode: _searchFocus,
+        onSubmitted: _submitSearch,
+        onTapOutside: (_) => _searchFocus.unfocus(),
         onChanged: (value) => setState(() => _query = value),
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
