@@ -60,7 +60,7 @@ export default () => {
 
   itemsRoute(app);
   notificationRoute(app);
-  vouchersRoute(app);
+  voucherRoute(app);
 
   return app;
 };
