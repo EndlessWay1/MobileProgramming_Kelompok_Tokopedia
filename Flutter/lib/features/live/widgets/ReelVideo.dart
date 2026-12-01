@@ -4,6 +4,8 @@ import 'package:aplikasi_tokped/features/live/widgets/CommentSheets.dart';
 import 'package:aplikasi_tokped/features/live/widgets/ReelBag.dart';
 import 'package:aplikasi_tokped/features/live/widgets/ReelSkeleton.dart';
 import 'package:aplikasi_tokped/features/product/presentation/pages/product_detail_page.dart';
+import 'package:aplikasi_tokped/features/profile/data/secure_storage.dart';
+import 'package:aplikasi_tokped/features/profile/presentation/pages/register_page.dart';
 import 'package:aplikasi_tokped/models/shopping_item.dart';
 import 'package:aplikasi_tokped/utils.dart';
 import 'package:flutter/material.dart';
@@ -12,46 +14,35 @@ import 'package:aplikasi_tokped/config.dart';
 import 'package:flutter/services.dart';
 
 class ReelStats {
-  final int likes, shares, comments;
-  const ReelStats({
-    required this.likes,
-    required this.shares,
-    required this.comments,
-  });
+  final int likes, comments;
+  const ReelStats({required this.likes, required this.comments});
 }
 
 class ReelVideo extends StatefulWidget {
   final ShoppingItem item;
 
   final bool isActive;
-  final ReelStats initialStats;
 
   // fetching from the db
   // final Stream<ReelStats> statsStream;
 
-  const ReelVideo({
-    super.key,
-    this.isActive = true,
-    required this.initialStats,
-    required this.item,
-    // required this.statsStream,
-  });
+  const ReelVideo({super.key, this.isActive = true, required this.item});
 
   @override
   State<ReelVideo> createState() => _ReelVideoState();
 }
 
 class _ReelVideoState extends State<ReelVideo> {
+  late Future<ReelStats> _stats;
   VideoPlayerController? c; // controller for video
 
   bool isInitializing = true;
   String? errorMessage;
 
   bool play = true;
-  int likes = 0;
-  int comments = 0;
   int shares = 0;
   bool liked = false;
+  bool likedFinish = true;
   bool shared = false;
 
   double rotation = 0;
@@ -72,10 +63,7 @@ class _ReelVideoState extends State<ReelVideo> {
       return;
     }
     initializeVideo(id!);
-
-    likes = widget.initialStats.likes;
-    comments = widget.initialStats.comments;
-    shares = widget.initialStats.shares;
+    _stats = fetchVideoStats(id!);
   }
 
   static String formatNumberCount(int num) {
@@ -114,9 +102,8 @@ class _ReelVideoState extends State<ReelVideo> {
       });
 
       if (widget.isActive) await controller.play();
-    } catch (e, stackTrace) {
+    } catch (e) {
       debugPrint('VIDEO INITIALIZATION FAILED: $e');
-      debugPrint('$stackTrace');
 
       if (!mounted) return;
 
@@ -269,75 +256,118 @@ class _ReelVideoState extends State<ReelVideo> {
             Positioned(
               top: 430,
               right: 15,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+              child: FutureBuilder(
+                future: _stats,
+                builder: (context, asyncSnapshot) {
+                  if (asyncSnapshot.hasError) {
+                    return Center(child: const Text('Unable to load stats'));
+                  } else if (asyncSnapshot.hasData) {
+                    final stats = asyncSnapshot.data!;
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
 
-                children: [
-                  // LIKES
-                  IconButton(
-                    onPressed: () => setState(() {
-                      liked = !liked;
-                      likes = likes + (liked ? 1 : -1);
-                    }),
-                    icon: Icon(
-                      !liked ? Icons.favorite_border : Icons.favorite,
-                      size: 28,
-                      color: Colors.white,
-                    ),
-                  ),
+                      children: [
+                        // LIKES
+                        IconButton(
+                          onPressed: likedFinish
+                              ? () async {
+                                  final user =
+                                      await ProfileStorage.getProfile();
+                                  final username =
+                                      user['username']?.trim() ?? '';
 
-                  SizedBox(height: 5),
-                  Text(
-                    formatNumberCount(likes),
-                    style: TextStyle(fontSize: 12, color: Colors.white),
-                  ),
-                  SizedBox(height: 16),
+                                  final newLikedState = !liked;
+                                  if (username.isEmpty) {
+                                    if (!context.mounted) return;
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => RegisterPage(
+                                          onRegisterSuccess: () {
+                                            Navigator.pop(context);
+                                          },
+                                        ),
+                                      ),
+                                    );
+                                    return;
+                                  }
+                                  setState(() {
+                                    likedFinish = false;
+                                    liked = newLikedState;
+                                  });
 
-                  // COMMENT
-                  IconButton(
-                    onPressed: () => showCommentsSheet(context, reelId: id!),
-                    icon: Icon(Icons.comment, size: 28, color: Colors.white),
-                  ),
-                  SizedBox(height: 5),
-                  Text(
-                    formatNumberCount(comments),
-                    style: TextStyle(fontSize: 12, color: Colors.white),
-                  ),
-                  SizedBox(height: 16),
-
-                  // SHARE/SEND
-                  IconButton(
-                    onPressed: () async {
-                      await Clipboard.setData(
-                        ClipboardData(text: widget.item.video),
-                      );
-
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Video Download Link Copied to clipboard',
-                            ),
-                            duration: Duration(seconds: 2),
+                                  try {
+                                    await likeVideo(id!, newLikedState);
+                                  } catch (e) {
+                                    if (!mounted) return;
+                                    setState(() {
+                                      liked = !newLikedState;
+                                    });
+                                  } finally {
+                                    setState(() {
+                                      likedFinish = true;
+                                    });
+                                  }
+                                }
+                              : null,
+                          icon: Icon(
+                            !liked ? Icons.favorite_border : Icons.favorite,
+                            size: 28,
+                            color: Colors.white,
                           ),
-                        );
-                      }
+                        ),
 
-                      setState(() {
-                        if (!shared) {
-                          shares = shares + 1;
-                          shared = true;
-                        }
-                      });
-                    },
-                    icon: Icon(Icons.send, size: 28, color: Colors.white),
-                  ),
-                  SizedBox(height: 5),
-                  Text(
-                    formatNumberCount(shares),
-                    style: TextStyle(fontSize: 12, color: Colors.white),
-                  ),
-                ],
+                        SizedBox(height: 5),
+                        Text(
+                          formatNumberCount(stats.likes + (liked ? 1 : 0)),
+                          style: TextStyle(fontSize: 12, color: Colors.white),
+                        ),
+                        SizedBox(height: 16),
+
+                        // COMMENT
+                        IconButton(
+                          onPressed: () =>
+                              showCommentsSheet(context, reelId: id!),
+                          icon: Icon(
+                            Icons.comment,
+                            size: 28,
+                            color: Colors.white,
+                          ),
+                        ),
+                        SizedBox(height: 5),
+                        Text(
+                          formatNumberCount(stats.comments),
+                          style: TextStyle(fontSize: 12, color: Colors.white),
+                        ),
+                        SizedBox(height: 16),
+
+                        // SHARE/SEND
+                        IconButton(
+                          onPressed: () async {
+                            await Clipboard.setData(
+                              ClipboardData(text: widget.item.video),
+                            );
+
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Video Download Link Copied to clipboard',
+                                  ),
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            }
+                          },
+                          icon: Icon(Icons.send, size: 28, color: Colors.white),
+                        ),
+                        SizedBox(height: 5),
+                      ],
+                    );
+                  } else {
+                    return CircularProgressIndicator();
+                  }
+                },
               ),
             ),
 

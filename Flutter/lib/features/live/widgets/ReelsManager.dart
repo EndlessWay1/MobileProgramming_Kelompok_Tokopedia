@@ -1,13 +1,19 @@
+// ignore_for_file: non_constant_identifier_names
+
 import 'package:aplikasi_tokped/features/live/widgets/ReelVideo.dart';
 import 'package:aplikasi_tokped/models/shopping_item.dart';
 import 'package:flutter/material.dart';
 
-import 'dart:math';
 
 class ReelManager extends StatefulWidget {
   final List<ShoppingItem> shopping_item;
+  final bool isSelected;
 
-  const ReelManager({super.key, required this.shopping_item});
+  const ReelManager({
+    super.key,
+    required this.shopping_item,
+    required this.isSelected,
+  });
 
   @override
   State<ReelManager> createState() => _ReelManagerState();
@@ -16,6 +22,7 @@ class ReelManager extends StatefulWidget {
 class _ReelManagerState extends State<ReelManager> {
   late List<ShoppingItem> itemsAvail;
   late final PageController controller;
+
   int currentPage = 0;
 
   @override
@@ -47,14 +54,7 @@ class _ReelManagerState extends State<ReelManager> {
       itemBuilder: (context, index) {
         return ReelVideo(
           key: ValueKey(itemsAvail[index].id),
-          isActive: index == currentPage,
-          initialStats:
-              // The number is randomized, to visualized the fetching data from backend, and make the data more real
-              ReelStats(
-                likes: Random().nextInt(10) + 10,
-                shares: Random().nextInt(5) + 10,
-                comments: Random().nextInt(4) + 1,
-              ),
+          isActive: widget.isSelected,
           item: itemsAvail[index],
         );
       },
