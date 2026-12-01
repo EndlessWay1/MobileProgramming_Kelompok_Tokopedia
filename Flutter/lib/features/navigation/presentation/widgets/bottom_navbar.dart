@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:aplikasi_tokped/core/app_colors.dart';
 import 'package:aplikasi_tokped/features/notification/data/notification_controller.dart';
 
 class BottomNavbar extends StatelessWidget {
@@ -11,10 +12,10 @@ class BottomNavbar extends StatelessWidget {
     required this.onDestinationSelected,
   });
 
-  Widget _buildNotificationIcon({required bool isSelected}){
+  Widget _buildNotificationIcon({required bool isSelected}) {
     return ListenableBuilder(
-      listenable: NotificationController.instance, 
-      builder: (context, _){
+      listenable: NotificationController.instance,
+      builder: (context, _) {
         final count = NotificationController.instance.unreadCount;
         return Badge(
           isLabelVisible: count > 0,
@@ -22,8 +23,8 @@ class BottomNavbar extends StatelessWidget {
           backgroundColor: const Color(0xFFE53935),
           child: Icon(
             isSelected
-              ? Icons.notifications
-              : Icons.notifications_none_outlined,
+                ? Icons.notifications_rounded
+                : Icons.notifications_none_rounded,
           ),
         );
       },
@@ -32,36 +33,65 @@ class BottomNavbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return NavigationBar(
-      selectedIndex: selectedIndex,
-      onDestinationSelected: onDestinationSelected,
-      backgroundColor: Colors.white,
-      indicatorColor: const Color.fromARGB(255, 241, 245, 242),
-
-      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-
-      destinations: [
-        const NavigationDestination(
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(Icons.home),
-          label: 'Home',
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.white,
+        border: Border(
+          top: BorderSide(color: AppColors.border, width: 1),
         ),
-        NavigationDestination(
-          icon: Icon(Icons.video_collection_outlined),
-          selectedIcon: Icon(Icons.video_collection),
-          label: 'Feed',
+      ),
+      child: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          height: 70,
+          elevation: 0,
+          backgroundColor: AppColors.white,
+          surfaceTintColor: Colors.transparent,
+          indicatorColor: AppColors.darkPine,
+          indicatorShape: const StadiumBorder(),
+          iconTheme: WidgetStateProperty.resolveWith((states) {
+            final isSelected = states.contains(WidgetState.selected);
+            return IconThemeData(
+              size: 25,
+              color: isSelected ? AppColors.mintAccent : AppColors.mutedText,
+            );
+          }),
+          labelTextStyle: WidgetStateProperty.resolveWith((states) {
+            final isSelected = states.contains(WidgetState.selected);
+            return TextStyle(
+              fontSize: 12,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              color: isSelected ? AppColors.darkPine : AppColors.mutedText,
+            );
+          }),
         ),
-        NavigationDestination(
-          icon: _buildNotificationIcon(isSelected: false),
-          selectedIcon: _buildNotificationIcon(isSelected: true),
-          label: 'Notification',
+        child: NavigationBar(
+          selectedIndex: selectedIndex,
+          onDestinationSelected: onDestinationSelected,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          destinations: [
+            const NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home_rounded),
+              label: 'Home',
+            ),
+            const NavigationDestination(
+              icon: Icon(Icons.play_circle_outline_rounded),
+              selectedIcon: Icon(Icons.play_circle_rounded),
+              label: 'Feed',
+            ),
+            NavigationDestination(
+              icon: _buildNotificationIcon(isSelected: false),
+              selectedIcon: _buildNotificationIcon(isSelected: true),
+              label: 'Notification',
+            ),
+            const NavigationDestination(
+              icon: Icon(Icons.person_outline_rounded),
+              selectedIcon: Icon(Icons.person_rounded),
+              label: 'Profile',
+            ),
+          ],
         ),
-        NavigationDestination(
-          icon: Icon(Icons.person_outline),
-          selectedIcon: Icon(Icons.person),
-          label: 'Profile',
-        ),
-      ],
+      ),
     );
   }
 }
