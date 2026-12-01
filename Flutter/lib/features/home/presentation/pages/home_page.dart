@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:aplikasi_tokped/models/shopping_item.dart';
 import 'package:aplikasi_tokped/utils.dart';
+import 'package:aplikasi_tokped/config.dart';
 import 'package:aplikasi_tokped/features/product/presentation/pages/product_detail_page.dart';
 import 'package:aplikasi_tokped/features/cart/data/cart_controller.dart';
 import 'package:aplikasi_tokped/features/cart/presentation/pages/cart_page.dart';
 import 'package:aplikasi_tokped/features/coin/presentation/widgets/coin_bar.dart';
+import 'package:aplikasi_tokped/features/voucher/data/voucher_controller.dart';
+import 'package:aplikasi_tokped/features/voucher/presentation/pages/widget/voucher_bar.dart';
 import 'package:aplikasi_tokped/features/search/data/search_history_controller.dart';
 
 class HomePage extends StatefulWidget {
@@ -18,6 +21,11 @@ class _HomePageState extends State<HomePage> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocus = FocusNode();
   String _query = '';
+
+  late final VoucherApi voucherApi = VoucherApi(
+    '${AppConfig.baseUrl}/api',   
+    () async => null,           
+  );
 
   // data produk dari items-seed.js
   late Future<List<ShoppingItem>> _itemsFuture = fetchShoppingItem();
@@ -151,6 +159,7 @@ class _HomePageState extends State<HomePage> {
     setState(() {
       _itemsFuture = fetchShoppingItem();
     });
+    
   }
 
   @override
@@ -196,6 +205,8 @@ class _HomePageState extends State<HomePage> {
         children: [
           // baris koin (klaim koin) di bawah navbar
           const CoinBar(),
+          const Divider(height: 1),
+          VoucherBar(api: voucherApi),
           Expanded(
             child: FutureBuilder<List<ShoppingItem>>(
         future: _itemsFuture,
