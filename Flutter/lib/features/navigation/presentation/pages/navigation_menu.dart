@@ -35,13 +35,15 @@ class _NavigationMenuState extends State<NavigationMenu> {
       return;
     }
 
+    final alreadyVisited = _visitedPages.contains(index);
+
     setState(() {
       _selectedIndex = index;
       _visitedPages.add(index);
     });
   
 
-  if (index == 2){
+  if (index == 2 && alreadyVisited){
     NotificationController.instance.loadNotifications();
   }
 }

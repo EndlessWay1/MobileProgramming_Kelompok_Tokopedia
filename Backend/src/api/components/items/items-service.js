@@ -89,17 +89,6 @@ const getItemById = async (id) => {
 // Create a new item
 const createItem = async (data) => {
   const item = await Items.create(data);
-
-  //notification ketika produk dibuat
-  await createNotificationSafely({
-    storeName: 'Info Toko',
-    title: 'Produk baru tersedia!',
-    message: `${item.title} sekarang sudah tersedia di toko kami.`,
-    category: 'store',
-    imageUrl: item.thumbnail || null,
-    relatedEntityType: `item`,
-    relatedEntityId: String(item._id),
-  });
   return item;
 };
 

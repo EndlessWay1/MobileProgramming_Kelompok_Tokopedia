@@ -9,6 +9,7 @@ import 'package:aplikasi_tokped/features/notification/data/notification_data.dar
 import 'package:aplikasi_tokped/features/notification/data/notification_service.dart';
 import 'package:aplikasi_tokped/features/profile/data/secure_storage.dart';
 import 'package:aplikasi_tokped/features/profile/presentation/pages/register_page.dart';
+import 'package:aplikasi_tokped/features/notification/presentation/widgets/notification_popup.dart';
 
 class CheckoutPage extends StatefulWidget {
   final List<CheckoutItem>? products;
@@ -183,7 +184,18 @@ class _CheckoutPageState extends State<CheckoutPage> {
         ],
       ),
     );
-  }
+    InAppNotificationPopup.show(
+    context,
+    storeName: items.isNotEmpty && items.first.brand.isNotEmpty
+      ? '${items.first.brand} Official'
+      : 'Info Pesanan',
+      title: 'Pesanan berhasil dibuat!',
+      message: 'Pembayaran Rp ${formatRp(totalBayar)} untuk $totalQty barang berhasil. Cek detailnya pada notifikasi.',
+      icon: Icons.local_shipping_outlined,
+  );
+}
+
+
 
   @override
   Widget build(BuildContext context) {
