@@ -31,9 +31,10 @@ class _ClaimCoinPageState extends State<ClaimCoinPage> {
   }
 
   String _fmt(Duration d) {
-    final m = d.inMinutes.toString().padLeft(2, '0');
+    final h = d.inHours.toString().padLeft(2, '0');
+    final m = (d.inMinutes % 60).toString().padLeft(2, '0');
     final s = (d.inSeconds % 60).toString().padLeft(2, '0');
-    return '$m:$s';
+    return '$h:$m:$s';
   }
 
   Future<void> _claim() async {
