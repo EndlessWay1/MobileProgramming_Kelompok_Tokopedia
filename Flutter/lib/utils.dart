@@ -10,6 +10,7 @@ import 'package:aplikasi_tokped/models/shopping_item.dart';
 import 'package:http/http.dart' as http;
 import 'package:aplikasi_tokped/config.dart';
 
+
 Future<List<ShoppingItem>> fetchShoppingItem() async {
   final response = await http.Client().get(
     Uri.parse('${AppConfig.baseUrl}/api/items'),
