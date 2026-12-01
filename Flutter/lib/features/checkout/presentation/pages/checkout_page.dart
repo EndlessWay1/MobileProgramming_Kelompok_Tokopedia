@@ -4,8 +4,12 @@ import 'package:aplikasi_tokped/features/coin/data/coin_controller.dart';
 import 'package:aplikasi_tokped/features/coin/presentation/widgets/coin_icon.dart';
 import 'package:aplikasi_tokped/features/checkout/data/order_storage.dart';
 import 'package:aplikasi_tokped/features/checkout/presentation/widgets/product_card.dart';
+import 'package:aplikasi_tokped/features/notification/data/notification_controller.dart';
+import 'package:aplikasi_tokped/features/notification/data/notification_data.dart';
+import 'package:aplikasi_tokped/features/notification/data/notification_service.dart';
 import 'package:aplikasi_tokped/features/profile/data/secure_storage.dart';
 import 'package:aplikasi_tokped/features/profile/presentation/pages/register_page.dart';
+import 'package:aplikasi_tokped/features/notification/presentation/widgets/notification_popup.dart';
 
 class CheckoutPage extends StatefulWidget {
   final List<CheckoutItem>? products;
@@ -141,6 +145,23 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
     await OrderStorage.saveOrder(order);
 
+    //kirim notifikasi pesanan berhasil
+    NotificationService.createNotification(
+      storeName: items.isNotEmpty && items.first.brand.isNotEmpty 
+        ? '${items.first.brand} Official'
+        : 'Info Pesanan', 
+      title: 'Pesanan berhasil dibuat!',
+      message: 'Pembayaran sebesar Rp ${formatRp(totalBayar)} untuk $totalQty barang berhasil. Kurir $kurir sedang menyiapkan pengiriman.', 
+      category: NotificationCategory.order,
+      imageUrl: items.isNotEmpty && items.first.thumbnail.isNotEmpty
+        ? items.first.thumbnail
+        : null,
+      relatedEntityType: 'order',
+      relatedEntityId: order.id,
+      )
+        .then((_) => NotificationController.instance.refreshUnreadCount())
+        .catchError((_) {});
+
     // Mengurangi saldo koin yang kepakai buat potongan harga
     final coin = CoinController.instance;
     final potongan = coin.discountFor(getTotal());
@@ -163,7 +184,18 @@ class _CheckoutPageState extends State<CheckoutPage> {
         ],
       ),
     );
-  }
+    InAppNotificationPopup.show(
+    context,
+    storeName: items.isNotEmpty && items.first.brand.isNotEmpty
+      ? '${items.first.brand} Official'
+      : 'Info Pesanan',
+      title: 'Pesanan berhasil dibuat!',
+      message: 'Pembayaran Rp ${formatRp(totalBayar)} untuk $totalQty barang berhasil. Cek detailnya pada notifikasi.',
+      icon: Icons.local_shipping_outlined,
+  );
+}
+
+
 
   @override
   Widget build(BuildContext context) {
