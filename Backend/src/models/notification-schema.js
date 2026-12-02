@@ -35,6 +35,14 @@ export default (db) => {
                 default: false,
             },
 
+            username: {
+                type: String,
+                default: null, 
+                trim: true,
+                lowercase: true,
+                index: true,
+            },
+
             relatedEntityType: {
                 type: String,
                 default: null,

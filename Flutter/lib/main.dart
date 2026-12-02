@@ -25,7 +25,7 @@ class MyApp extends StatelessWidget {
     final baseText = GoogleFonts.plusJakartaSansTextTheme();
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Toko E-Commerce',
+      title: 'BuyBuy',
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(

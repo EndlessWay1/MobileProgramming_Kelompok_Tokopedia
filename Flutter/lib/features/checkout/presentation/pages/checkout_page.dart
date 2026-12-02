@@ -233,6 +233,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
     //kirim notifikasi pesanan berhasil
     NotificationService.createNotification(
+          username: username,
           storeName: items.isNotEmpty && items.first.brand.isNotEmpty
               ? '${items.first.brand} Official'
               : 'Info Pesanan',
