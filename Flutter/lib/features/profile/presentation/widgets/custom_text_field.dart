@@ -9,6 +9,8 @@ class CustomTextField extends StatelessWidget {
   final bool? isPassword;
   final TextInputType? type;
   final Widget? suffix;
+  final int maxLines;
+  final TextInputAction? action;
 
   const CustomTextField({
     super.key,
@@ -18,31 +20,46 @@ class CustomTextField extends StatelessWidget {
     this.isPassword,
     this.type,
     this.suffix,
+    this.maxLines = 1,
+    this.action,
   });
 
   @override
   Widget build(BuildContext context) {
-    // TODO: rapihin lagi styling bordernya nanti kalau sempet
+    final obscure = isPassword ?? false;
+
     return TextField(
       controller: controller,
       keyboardType: type,
-      obscureText: isPassword ?? false,
+      textInputAction: action,
+      obscureText: obscure,
+      // field password harus 1 baris
+      maxLines: obscure ? 1 : maxLines,
+      minLines: 1,
+      style: const TextStyle(fontSize: 14.5, color: AppColors.darkPine),
       decoration: InputDecoration(
         hintText: hint,
+        hintStyle: const TextStyle(fontSize: 14, color: AppColors.mutedText),
         filled: true,
-        fillColor: Colors.white,
-        contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        fillColor: AppColors.paleMint,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 15,
+        ),
         prefixIcon: icon != null
             ? Icon(icon, color: AppColors.deepGreen, size: 20)
             : null,
         suffixIcon: suffix,
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: Colors.grey.shade400),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.border, width: 1.2),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: AppColors.primaryGreen, width: 1.5),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(
+            color: AppColors.primaryGreen,
+            width: 1.6,
+          ),
         ),
       ),
     );

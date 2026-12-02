@@ -1,6 +1,8 @@
 import 'package:aplikasi_tokped/features/checkout/data/order_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:aplikasi_tokped/features/favorite/data/favorite_controller.dart';
+import 'package:aplikasi_tokped/features/profile/data/profile_photo_controller.dart';
 
 class ProfileStorage {
   static const _storage = FlutterSecureStorage();
@@ -23,7 +25,9 @@ class ProfileStorage {
     Map<String, String> profile = await _storage.readAll();
     profile.remove('password');
     profile.remove('orders_data');
-     profile.remove('cart_data');
+    profile.remove('cart_data');
+    profile.remove('favorites_data');
+    profile.remove('profile_photo_file');
     profile.removeWhere((key, _) => key.startsWith('coin_'));
     return profile;
   }
@@ -39,6 +43,8 @@ class ProfileStorage {
     if (actualEmail == email && actualPassword == password) {
       await _storage.deleteAll();
       await OrderStorage.clearOrders();
+      FavoriteController.instance.resetMemory();
+      await ProfilePhotoController.instance.reset();
       profileVersion.value++;
       return true;
     } else {

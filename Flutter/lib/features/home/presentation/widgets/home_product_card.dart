@@ -10,12 +10,16 @@ class HomeProductCard extends StatelessWidget {
   final ShoppingItem item;
   final VoidCallback onTap;
   final VoidCallback onAddToCart;
+  final bool isFavorite;
+  final VoidCallback? onToggleFavorite;
 
   const HomeProductCard({
     super.key,
     required this.item,
     required this.onTap,
     required this.onAddToCart,
+    this.isFavorite = false,
+    this.onToggleFavorite,
   });
 
   @override
@@ -109,6 +113,27 @@ class HomeProductCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (onToggleFavorite != null)
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: GestureDetector(
+                          onTap: onToggleFavorite,
+                          child: Container(
+                            width: 32,
+                            height: 32,
+                            decoration: BoxDecoration(
+                              color: AppColors.white.withValues(alpha: 0.92),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                              size: 18,
+                              color: isFavorite ? const Color(0xFFE53935) : AppColors.mutedText,
+                            ),
+                          ),
+                        ),
+                      ),
                 ],
               ),
 
