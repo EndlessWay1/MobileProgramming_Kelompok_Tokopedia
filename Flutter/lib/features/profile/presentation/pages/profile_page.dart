@@ -1,12 +1,15 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:aplikasi_tokped/core/app_colors.dart';
 import 'package:aplikasi_tokped/features/checkout/data/order_storage.dart';
 import 'package:aplikasi_tokped/features/checkout/presentation/widgets/product_card.dart';
 import 'package:aplikasi_tokped/features/favorite/data/favorite_controller.dart';
 import 'package:aplikasi_tokped/features/favorite/presentation/pages/favorite_page.dart';
+import 'package:aplikasi_tokped/features/profile/data/profile_photo_controller.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../data/secure_storage.dart';
 import '../widgets/custom_text_field.dart';
@@ -204,6 +207,95 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  Future<void> _ambilFoto(ImageSource source) async {
+    try {
+      await ProfilePhotoController.instance.pick(source);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Gagal mengambil foto, coba lagi')),
+        );
+    }
+  }
+
+  void _bukaPilihanFoto() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 10),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 16, 20, 6),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Foto Profil',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.photo_library_outlined,
+                  color: AppColors.deepGreen,
+                ),
+                title: const Text('Pilih dari galeri'),
+                onTap: () {
+                  Navigator.pop(sheetCtx);
+                  _ambilFoto(ImageSource.gallery);
+                },
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.camera_alt_outlined,
+                  color: AppColors.deepGreen,
+                ),
+                title: const Text('Ambil foto'),
+                onTap: () {
+                  Navigator.pop(sheetCtx);
+                  _ambilFoto(ImageSource.camera);
+                },
+              ),
+              if (ProfilePhotoController.instance.hasPhoto)
+                ListTile(
+                  leading: const Icon(
+                    Icons.delete_outline,
+                    color: Colors.redAccent,
+                  ),
+                  title: const Text(
+                    'Hapus foto',
+                    style: TextStyle(color: Colors.redAccent),
+                  ),
+                  onTap: () {
+                    Navigator.pop(sheetCtx);
+                    ProfilePhotoController.instance.remove();
+                  },
+                ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Widget _sectionTitle(String text) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10, left: 2),
@@ -249,24 +341,67 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           ),
           const SizedBox(height: 22),
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.25),
-            ),
-            child: CircleAvatar(
-              radius: 42,
-              backgroundColor: AppColors.softMint,
-              child: Text(
-                initial,
-                style: const TextStyle(
-                  fontSize: 36,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.deepGreen,
+          ListenableBuilder(
+            listenable: ProfilePhotoController.instance,
+            builder: (context, _) {
+              final photoPath = ProfilePhotoController.instance.path;
+              return GestureDetector(
+                onTap: _bukaPilihanFoto,
+                child: SizedBox(
+                  width: 92,
+                  height: 92,
+                  child: Stack(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.25),
+                        ),
+                        child: CircleAvatar(
+                          radius: 42,
+                          backgroundColor: AppColors.softMint,
+                          backgroundImage: photoPath != null
+                              ? FileImage(File(photoPath))
+                              : null,
+                          child: photoPath == null
+                              ? Text(
+                                  initial,
+                                  style: const TextStyle(
+                                    fontSize: 36,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.deepGreen,
+                                  ),
+                                )
+                              : null,
+                        ),
+                      ),
+                      Positioned(
+                        right: 0,
+                        bottom: 0,
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: AppColors.white,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.primaryGreen,
+                              width: 2,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.camera_alt_rounded,
+                            size: 15,
+                            color: AppColors.deepGreen,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
           const SizedBox(height: 14),
           Text(

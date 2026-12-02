@@ -293,7 +293,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 ],
               ),
             ),
-            const SizedBox(height: 80),
+            SizedBox(height: 80 + MediaQuery.of(context).padding.bottom),
           ],
         ),
       ),
@@ -309,105 +309,108 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             ),
           ],
         ),
-        child: Row(
-          children: [
-            IconButton(
-              icon: const Icon(Icons.chat_outlined),
-              onPressed: () {},
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: themeColor,
-                  side: BorderSide(color: themeColor),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                onPressed: () {
-                  // kalau halaman dibuka tanpa data asli (produk contoh), tidak ada yang dimasukkan
-                  final shoppingItem = widget.shoppingItem;
-                  final success = shoppingItem != null && CartController.instance.add(shoppingItem);
-                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        success
-                            ? 'Produk berhasil ditambahkan ke keranjang'
-                            : 'Produk tidak bisa ditambahkan (stok habis / sudah maksimal)',
-                      ),
-                      duration: const Duration(seconds: 1),
+        child: SafeArea(
+          top: false,
+          child: Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.chat_outlined),
+                onPressed: () {},
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: themeColor,
+                    side: BorderSide(color: themeColor),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                  );
-                },
-                child: const Text(
-                  '+ Keranjang',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  onPressed: () {
+                    // kalau halaman dibuka tanpa data asli (produk contoh), tidak ada yang dimasukkan
+                    final shoppingItem = widget.shoppingItem;
+                    final success = shoppingItem != null && CartController.instance.add(shoppingItem);
+                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          success
+                              ? 'Produk berhasil ditambahkan ke keranjang'
+                              : 'Produk tidak bisa ditambahkan (stok habis / sudah maksimal)',
+                        ),
+                        duration: const Duration(seconds: 1),
+                      ),
+                    );
+                  },
+                  child: const Text(
+                    '+ Keranjang',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: themeColor,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+              const SizedBox(width: 8),
+              Expanded(
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: themeColor,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
-                ),
-                onPressed: () async {
-                  final profile = await ProfileStorage.getProfile();
-                  final username = profile['username']?.trim() ?? '';
-                  if (!context.mounted) return;
+                  onPressed: () async {
+                    final profile = await ProfileStorage.getProfile();
+                    final username = profile['username']?.trim() ?? '';
+                    if (!context.mounted) return;
 
-                  if (username.isEmpty) {
+                    if (username.isEmpty) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => RegisterPage(
+                            onRegisterSuccess: () {
+                              Navigator.pop(context);
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => CheckoutPage(
+                                    title: item.title,
+                                    price: discountedPrice,
+                                    brand: item.brand,
+                                    thumbnail: item.thumbnail,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      );
+                      return;
+                    }
+
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => RegisterPage(
-                          onRegisterSuccess: () {
-                            Navigator.pop(context);
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => CheckoutPage(
-                                  title: item.title,
-                                  price: discountedPrice,
-                                  brand: item.brand,
-                                  thumbnail: item.thumbnail,
-                                ),
-                              ),
-                            );
-                          },
+                        builder: (context) => CheckoutPage(
+                          title: item.title,
+                          price: discountedPrice,
+                          brand: item.brand,
+                          thumbnail: item.thumbnail,
                         ),
                       ),
                     );
-                    return;
-                  }
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => CheckoutPage(
-                        title: item.title,
-                        price: discountedPrice,
-                        brand: item.brand,
-                        thumbnail: item.thumbnail,
-                      ),
-                    ),
-                  );
-                },
-                child: const Text(
-                  'Beli Langsung',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  },
+                  child: const Text(
+                    'Beli Langsung',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -5,12 +5,14 @@ import 'package:aplikasi_tokped/features/navigation/presentation/pages/navigatio
 import 'package:aplikasi_tokped/features/coin/data/coin_controller.dart';
 import 'package:aplikasi_tokped/features/cart/data/cart_controller.dart';
 import 'package:aplikasi_tokped/features/favorite/data/favorite_controller.dart';
+import 'package:aplikasi_tokped/features/profile/data/profile_photo_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await CoinController.instance.init();
   await CartController.instance.init();
   await FavoriteController.instance.init();
+  await ProfilePhotoController.instance.init();
   runApp(const MyApp());
 }
 

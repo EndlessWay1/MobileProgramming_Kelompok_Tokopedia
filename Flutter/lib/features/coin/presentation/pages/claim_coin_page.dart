@@ -75,7 +75,10 @@ class _ClaimCoinPageState extends State<ClaimCoinPage> {
             foregroundColor: Colors.white,
             title: const Text(
               'Klaim Koin',
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
             ),
           ),
           body: SingleChildScrollView(
