@@ -459,6 +459,197 @@ const itemsData = [
     video:
       'https://drive.google.com/uc?id=1thQ24Zwiqzq1-ePsJhw9IIfV7Sqea3x2&export=download',
   },
+  // ===================================================NEW PRODUCT=======================================================
+  {
+    title: 'Juicy Lasting Tint',
+    description:
+      'Romand Juicy Lasting Tint adalah lip tint berbasis air dengan hasil akhir juicy dan glossy yang tahan lama, warnanya terlihat segar seperti buah.',
+    price: 135,
+    rating: 4.8,
+    stock: 70,
+    brand: 'Romand',
+    category: 'cosmetics',
+    sku: 'JLT-70',
+    thumbnail:
+      'https://trail-running-shoe.hostmora.app/juicy-lasting-tint1.jpeg',
+    images: [
+      'https://trail-running-shoe.hostmora.app/juicy-lasting-tint2.png',
+      'https://trail-running-shoe.hostmora.app/juicy-lasting-tint1.jpeg',
+    ],
+    video:
+      'https://drive.google.com/uc?id=1mT9sLrnhu2HMfjr_x8ciALnDWnkIXnBJ&export=download',
+  },
+  {
+    title: 'Super Stay Matte Ink',
+    description:
+      'Maybelline Super Stay Matte Ink adalah lipstik cair matte dengan pigmen pekat yang diklaim tahan hingga 16 jam dan nyaman dipakai seharian.',
+    price: 98,
+    rating: 4.6,
+    stock: 120,
+    brand: 'Maybelline',
+    category: 'cosmetics',
+    sku: 'SSM-120',
+    thumbnail:
+      'https://trail-running-shoe.hostmora.app/super-stay-matte-ink1.jpeg',
+    images: [
+      'https://trail-running-shoe.hostmora.app/super-stay-matte-ink1.jpeg',
+      'https://trail-running-shoe.hostmora.app/super-stay-matte-ink2.jpeg',
+    ],
+    video:
+      'https://drive.google.com/uc?id=1XlOz-xANnZjnZu-eGMBsn6XO7C2LIzmW&export=download',
+  },
+  {
+    title: 'Colorfit Velvet Matte Lip Mousse',
+    description:
+      'Wardah Colorfit Velvet Matte Lip Mousse bertekstur mousse yang ringan dengan hasil velvet matte, tidak terasa kering dan mudah dibaurkan.',
+    price: 65,
+    rating: 4.7,
+    stock: 90,
+    brand: 'Wardah',
+    category: 'cosmetics',
+    sku: 'CVM-90',
+    thumbnail:
+      'https://trail-running-shoe.hostmora.app/colorfit-velvet-matte-lip-mousse1.png',
+    images: [
+      'https://trail-running-shoe.hostmora.app/colorfit-velvet-matte-lip-mousse1.png',
+      'https://trail-running-shoe.hostmora.app/colorfit-velvet-matte-lip-mousse2.webp',
+    ],
+    video:
+      'https://drive.google.com/uc?id=1O3taQzjsdid3smVhKk8OtpKIJTNyvrHU&export=download',
+  },
+  {
+    title: 'Copy Paste Breathable Mesh Cushion',
+    description:
+      'Somethinc Copy Paste Breathable Mesh Cushion memberikan coverage medium dengan hasil natural, ringan di kulit, dan dilengkapi SPF.',
+    price: 169,
+    rating: 4.8,
+    stock: 45,
+    brand: 'Somethinc',
+    category: 'cosmetics',
+    sku: 'CPC-45',
+    thumbnail:
+      'https://trail-running-shoe.hostmora.app/copy-paste-breathable-mesh-cushion1.jpeg',
+    images: [
+      'https://trail-running-shoe.hostmora.app/copy-paste-breathable-mesh-cushion1.jpeg',
+      'https://trail-running-shoe.hostmora.app/copy-paste-breathable-mesh-cushion2.jpeg',
+    ],
+    video:
+      'https://drive.google.com/uc?id=1ghXDP4SbEpfcY_F-u-5Omgtzan21x3NI&export=download',
+  },
+  {
+    title: 'Intense Matte Lip Cream',
+    description:
+      'Make Over Intense Matte Lip Cream adalah lip cream matte dengan warna intens dan tekstur creamy yang nyaman, cocok untuk pemakaian sehari-hari.',
+    price: 110,
+    rating: 4.5,
+    stock: 60,
+    brand: 'Make Over',
+    category: 'cosmetics',
+    sku: 'IML-60',
+    thumbnail:
+      'https://trail-running-shoe.hostmora.app/intense-matte-lip-cream1.jpg',
+    images: [
+      'https://trail-running-shoe.hostmora.app/intense-matte-lip-cream2.jpeg',
+      'https://trail-running-shoe.hostmora.app/intense-matte-lip-cream1.jpg',
+    ],
+    video:
+      'https://drive.google.com/uc?id=1eArg24XC8CzSn7tbeeVBM0XRFbSsppTE&export=download',
+  },
+  {
+    title: 'Fit Me Matte + Poreless Foundation',
+    description:
+      'Maybelline Fit Me Matte + Poreless Foundation adalah foundation cair dengan hasil akhir matte natural yang membantu menyamarkan tampilan pori dan mengontrol kilap.',
+    price: 89,
+    rating: 4.7,
+    stock: 100,
+    brand: 'Maybelline',
+    category: 'cosmetics',
+    sku: 'FMF-100',
+    thumbnail:
+      'https://trail-running-shoe.hostmora.app/fit-me-matte-poreless-foundation1.jpeg',
+    images: [
+      'https://trail-running-shoe.hostmora.app/fit-me-matte-poreless-foundation1.jpeg',
+      'https://trail-running-shoe.hostmora.app/fit-me-matte-poreless-foundation2.jpeg',
+    ],
+    video:
+      'https://drive.google.com/uc?id=1e1jj1p3EtqXYkUTgoTNXhuiwzsdvpu2E&export=download',
+  },
+  {
+    title: 'Lash Sensational Sky High Mascara',
+    description:
+      'Maybelline Lash Sensational Sky High Mascara memanjangkan dan memberi volume pada bulu mata dengan sikat fleksibel yang menjangkau setiap helai.',
+    price: 129,
+    rating: 4.8,
+    stock: 80,
+    brand: 'Maybelline',
+    category: 'cosmetics',
+    sku: 'LSH-80',
+    thumbnail:
+      'https://trail-running-shoe.hostmora.app/lash-sensational-sky-high-mascara1.jpg',
+    images: [
+      'https://trail-running-shoe.hostmora.app/lash-sensational-sky-high-mascara1.jpg',
+      'https://trail-running-shoe.hostmora.app/lash-sensational-sky-high-mascara2.jpeg',
+    ],
+    video:
+      'https://drive.google.com/uc?id=1Jp_-38kBQGdCBJ0ai-Oh39lP_tlMm9Gj&export=download',
+  },
+  {
+    title: 'Cheeky Matte Lip Cream',
+    description:
+      'Emina Cheeky Matte Lip Cream bertekstur creamy dengan hasil matte yang lembut, mudah diaplikasikan dan cocok untuk pemakaian sehari-hari.',
+    price: 45,
+    rating: 4.5,
+    stock: 150,
+    brand: 'Emina',
+    category: 'cosmetics',
+    sku: 'CML-150',
+    thumbnail:
+      'https://trail-running-shoe.hostmora.app/cheeky-matte-lip-cream1.jpeg',
+    images: [
+      'https://trail-running-shoe.hostmora.app/cheeky-matte-lip-cream1.jpeg',
+      'https://trail-running-shoe.hostmora.app/cheeky-matte-lip-cream2.jpeg',
+    ],
+    video:
+      'https://drive.google.com/uc?id=1Z5aq9S5z8uNk2eMBC-8956i-MOhEAS3n&export=download',
+  },
+  {
+    title: 'Mattedorable Lip Cream',
+    description:
+      'Hanasui Mattedorable Lip Cream adalah lip cream matte dengan pigmen pekat dan pilihan warna yang beragam, nyaman dipakai dan tidak mudah luntur.',
+    price: 30,
+    rating: 4.4,
+    stock: 200,
+    brand: 'Hanasui',
+    category: 'cosmetics',
+    sku: 'MLC-200',
+    thumbnail:
+      'https://trail-running-shoe.hostmora.app/mattedorable-lip-cream1.jpeg',
+    images: [
+      'https://trail-running-shoe.hostmora.app/mattedorable-lip-cream1.jpeg',
+      'https://trail-running-shoe.hostmora.app/mattedorable-lip-cream2.webp',
+    ],
+    video:
+      'https://drive.google.com/uc?id=16p5MBzC9uo4cilmSVzVcDRMoqyHSj9vW&export=download',
+  },
+  {
+    title: 'Eyexpert Optimum Hi-Black Eyeliner',
+    description:
+      'Wardah Eyexpert Optimum Hi-Black Eyeliner berwarna hitam pekat dengan ujung presisi yang memudahkan membuat garis mata tegas dan tahan lama.',
+    price: 55,
+    rating: 4.6,
+    stock: 110,
+    brand: 'Wardah',
+    category: 'cosmetics',
+    sku: 'EHB-110',
+    thumbnail:
+      'https://trail-running-shoe.hostmora.app/eyexpert-optimum-hi-black-eyeliner1.jpeg',
+    images: [
+      'https://trail-running-shoe.hostmora.app/eyexpert-optimum-hi-black-eyeliner1.jpeg',
+      'https://trail-running-shoe.hostmora.app/eyexpert-optimum-hi-black-eyeliner2.jpeg',
+    ],
+    video:
+      'https://drive.google.com/uc?id=1rb2qhwFm1m4v85hGnsk9v7DbaGpZEfuo&export=download',
+  },
 ];
 
 // Seed database
