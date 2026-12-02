@@ -266,7 +266,7 @@ const itemsData = [
       'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192747/products/uv-2.jpg',
     ],
     video:
-      'https://res.cloudinary.com/xeu1nibg/video/upload/fl_attachment/v1796194756/products/videos/uv.mp4',
+      'https://drive.google.com/uc?id=15vB26duxF2NWuw0mmR1aMaJ5WOmM1haN&export=download',
   },
   {
     title: 'Bowie WM02 TWS Bluetooth 5.3',
@@ -286,7 +286,7 @@ const itemsData = [
       'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192707/products/bowie-2.jpg',
     ],
     video:
-      'https://res.cloudinary.com/xeu1nibg/video/upload/fl_attachment/v1796194777/products/videos/bowie.mp4',
+      'https://drive.google.com/uc?id=12CySiJtJrNA0pQAWV9ANWHj7G7vNN6jQ&export=download',
   },
   {
     title: 'M331 Silent Plus Wireless Mouse',
@@ -305,7 +305,7 @@ const itemsData = [
       'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192729/products/m331-2.png',
     ],
     video:
-      'https://res.cloudinary.com/xeu1nibg/video/upload/fl_attachment/v1796194822/products/videos/m331.mp4',
+      'https://drive.google.com/uc?id=1JyVIIp2ptMb7YfzzLHQg5_qcATDfbGgr&export=download',
   },
   {
     title: 'Kabel Data USB-C to USB-C 100W 1.5m',
@@ -324,7 +324,7 @@ const itemsData = [
       'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192720/products/kabel-2.jpg',
     ],
     video:
-      'https://res.cloudinary.com/xeu1nibg/video/upload/fl_attachment/v1796194799/products/videos/kabel.mp4',
+      'https://drive.google.com/uc?id=1aquNrC39DriVmG08SAiwPJikhrc0fE-p&export=download',
   },
   {
     title: 'Kaos Polos Heavyweight 24s Putih',
@@ -343,7 +343,7 @@ const itemsData = [
       'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192723/products/kaos-2.jpg',
     ],
     video:
-      'https://res.cloudinary.com/xeu1nibg/video/upload/fl_attachment/v1796194809/products/videos/kaos.mp4',
+      'https://drive.google.com/uc?id=1F3Digax4dU2BihlRrAGQndNJkBXEGzsq&export=download',
   },
   {
     title: 'Diario Lite 19L Daypack Black',
@@ -362,7 +362,7 @@ const itemsData = [
       'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192710/products/diario-2.jpg',
     ],
     video:
-      'https://res.cloudinary.com/xeu1nibg/video/upload/fl_attachment/v1796194786/products/videos/diario.mp4',
+      'https://drive.google.com/uc?id=1RQ3lSis9FuAxnHYjpSh47f_Af_DWOa04&export=download',
   },
   {
     title: 'Kashiwa Travel Pouch 3L',
@@ -381,7 +381,7 @@ const itemsData = [
       'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192726/products/kashiwa-2.jpg',
     ],
     video:
-      'https://res.cloudinary.com/xeu1nibg/video/upload/fl_attachment/v1796194815/products/videos/kashiwa.mp4',
+      'https://drive.google.com/uc?id=148HBIjfTJY_mw_bpHwnCuWiAIsNm7JjK&export=download',
   },
   {
     title: 'F-91W-1DG Digital Watch',
@@ -400,7 +400,7 @@ const itemsData = [
       'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192716/products/f-91w-1dg-2.jpg',
     ],
     video:
-      'https://res.cloudinary.com/xeu1nibg/video/upload/fl_attachment/v1796194792/products/videos/f-91w-1dg.mp4',
+      'https://drive.google.com/uc?id=12cPAHYWxQAjbTn-QWnwXneDDAnafXAbb&export=download',
   },
   {
     title: 'Metro Mug Tumbler 475ml',
@@ -419,7 +419,7 @@ const itemsData = [
       'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192733/products/metro-2.jpg',
     ],
     video:
-      'https://res.cloudinary.com/xeu1nibg/video/upload/fl_attachment/v1796194829/products/videos/metro.mp4',
+      'https://drive.google.com/uc?id=1pHg0eI8OSLwEyEABr_kanYm7Xqb34CFB&export=download',
   },
   {
     title: 'Tolak Angin Cair Madu Box 12 Sachet',
@@ -438,7 +438,7 @@ const itemsData = [
       'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192737/products/tolak-2.png',
     ],
     video:
-      'https://res.cloudinary.com/xeu1nibg/video/upload/fl_attachment/v1796194836/products/videos/tolak.mp4',
+      'https://drive.google.com/uc?id=1emocOqARtLRqGErQiMx0TJ36Mu08-ScW&export=download',
   },
   {
     title: 'UNO Card Classic Original',
@@ -457,7 +457,7 @@ const itemsData = [
       'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192743/products/uno-2.jpg',
     ],
     video:
-      'https://res.cloudinary.com/xeu1nibg/video/upload/fl_attachment/v1796194849/products/videos/uno.mp4',
+      'https://drive.google.com/uc?id=1thQ24Zwiqzq1-ePsJhw9IIfV7Sqea3x2&export=download',
   },
 ];
 
