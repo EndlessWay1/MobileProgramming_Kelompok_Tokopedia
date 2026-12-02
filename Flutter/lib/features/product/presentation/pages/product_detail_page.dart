@@ -250,6 +250,7 @@ class ProductDetailPage extends StatelessWidget {
           price: discountedPrice,
           brand: item.brand,
           thumbnail: item.thumbnail,
+          category: item.category,
         );
 
     if (username.isEmpty) {
