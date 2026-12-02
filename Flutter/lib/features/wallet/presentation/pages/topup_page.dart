@@ -4,6 +4,10 @@ import 'package:aplikasi_tokped/core/app_colors.dart';
 import 'package:aplikasi_tokped/features/checkout/presentation/widgets/product_card.dart'
     show formatRp;
 import 'package:aplikasi_tokped/features/wallet/data/wallet_controller.dart';
+import 'package:aplikasi_tokped/features/notification/data/notification_controller.dart';
+import 'package:aplikasi_tokped/features/notification/data/notification_data.dart';
+import 'package:aplikasi_tokped/features/notification/data/notification_service.dart';
+import 'package:aplikasi_tokped/features/profile/data/secure_storage.dart';
 
 class TopUpPage extends StatefulWidget {
   final int initialTab;
@@ -97,6 +101,19 @@ class _TopUpPageState extends State<TopUpPage>
     _amountC.clear();
     setState(() => _submitting = false);
     _loadHistory(); 
+    ProfileStorage.getProfile().then((profile) {
+      final currentUsername = (profile['username'] ?? '').trim();
+      return NotificationService.createNotification(
+        username: currentUsername,
+        storeName: 'BuyBuy Pay',
+        title: 'Top Up Saldo Berhasil',
+        message:
+            'Top up saldo sebesar Rp ${formatRp(amount)} telah berhasil ditambahkan ke akun kamu.',
+        category: NotificationCategory.finance,
+      );
+    }).then((_) {
+      NotificationController.instance.refreshUnreadCount();
+    }).catchError((_) {});
     _showSuccess(amount);
   }
 
