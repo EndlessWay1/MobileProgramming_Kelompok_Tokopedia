@@ -3,16 +3,20 @@ import 'package:aplikasi_tokped/core/app_colors.dart';
 import 'package:aplikasi_tokped/features/coin/data/coin_controller.dart';
 import 'package:aplikasi_tokped/features/coin/presentation/widgets/coin_icon.dart';
 import 'package:aplikasi_tokped/features/voucher/data/voucher_controller.dart';
+import 'package:aplikasi_tokped/features/wallet/data/wallet_controller.dart';
+import 'package:aplikasi_tokped/features/wallet/presentation/widgets/wallet_bar.dart';
 
 class HomePromoSection extends StatefulWidget {
   final VoidCallback onTapCoin;
   final VoidCallback onTapVoucher;
+  final VoidCallback onTapWallet;
   final VoucherApi api;
 
   const HomePromoSection({
     super.key,
     required this.onTapCoin,
     required this.onTapVoucher,
+    required this.onTapWallet,
     required this.api,
   });
 
@@ -29,7 +33,10 @@ class _HomePromoSectionState extends State<HomePromoSection> {
     _wasLoggedIn = CoinController.instance.isLoggedIn;
     CoinController.instance.addListener(_onAuthChanged);
     VoucherCounter.instance.api = widget.api;
-    if (_wasLoggedIn) VoucherCounter.instance.refresh(widget.api);
+    if (_wasLoggedIn) {
+      VoucherCounter.instance.refresh(widget.api);
+      WalletController.instance.refresh();
+    }
   }
 
   @override
@@ -44,8 +51,10 @@ class _HomePromoSectionState extends State<HomePromoSection> {
     _wasLoggedIn = loggedIn;
     if (loggedIn) {
       VoucherCounter.instance.refresh(widget.api);
+      WalletController.instance.refresh();
     } else {
       VoucherCounter.instance.reset();
+      WalletController.instance.reset();
     }
   }
 
@@ -136,7 +145,6 @@ class _HomePromoSectionState extends State<HomePromoSection> {
         const SizedBox(height: 12),
 
         ListenableBuilder(
-
           listenable: Listenable.merge([
             CoinController.instance,
             VoucherCounter.instance,
@@ -146,38 +154,44 @@ class _HomePromoSectionState extends State<HomePromoSection> {
             final showCoinBadge = !coin.isLoggedIn || coin.canCheckIn;
             final showVoucherBadge = !coin.isLoggedIn;
 
-            return Row(
+            return Column(
               children: [
-                Expanded(
-                  child: _QuickActionCard(
-                    leading: const CoinIcon(size: 32),
-                    title: 'Klaim Koin',
-                    subtitle: '${coin.balance} koin',
-                    showBadge: showCoinBadge,
-                    onTap: widget.onTapCoin,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _QuickActionCard(
-                    leading: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: AppColors.deepGreen,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(
-                        Icons.local_activity_rounded,
-                        color: AppColors.mintAccent,
-                        size: 18,
+                WalletBar(onTap: widget.onTapWallet),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _QuickActionCard(
+                        leading: const CoinIcon(size: 32),
+                        title: 'Klaim Koin',
+                        subtitle: '${coin.balance} koin',
+                        showBadge: showCoinBadge,
+                        onTap: widget.onTapCoin,
                       ),
                     ),
-                    title: 'Voucher',
-                    subtitle: '${VoucherCounter.instance.count} voucher',
-                    showBadge: showVoucherBadge,
-                    onTap: widget.onTapVoucher,
-                  ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _QuickActionCard(
+                        leading: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: AppColors.deepGreen,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.local_activity_rounded,
+                            color: AppColors.mintAccent,
+                            size: 18,
+                          ),
+                        ),
+                        title: 'Voucher',
+                        subtitle: '${VoucherCounter.instance.count} voucher',
+                        showBadge: showVoucherBadge,
+                        onTap: widget.onTapVoucher,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             );

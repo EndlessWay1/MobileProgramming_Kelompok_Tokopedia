@@ -12,6 +12,7 @@ import 'package:aplikasi_tokped/features/search/data/search_history_controller.d
 import 'package:aplikasi_tokped/features/voucher/data/voucher_controller.dart';
 import 'package:aplikasi_tokped/features/voucher/presentation/pages/voucher_page.dart';
 import 'package:aplikasi_tokped/features/auth/data/auth_controller.dart';
+import 'package:aplikasi_tokped/features/wallet/presentation/pages/topup_page.dart';
 import 'package:aplikasi_tokped/models/shopping_item.dart';
 import 'package:aplikasi_tokped/utils.dart';
 import 'package:aplikasi_tokped/features/favorite/data/favorite_controller.dart';
@@ -266,6 +267,10 @@ late final VoucherApi voucherApi = VoucherApi(
                                 onTapVoucher: () => _openAuthOrPage(
                                   VoucherPage(api: voucherApi),
                                   'Login dulu untuk putar voucher',
+                                ),
+                                onTapWallet: () => _openAuthOrPage(
+                                  const TopUpPage(),
+                                  'Login dulu untuk top up saldo',
                                 ),
                                 api: voucherApi,
                               ),
