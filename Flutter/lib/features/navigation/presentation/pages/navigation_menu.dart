@@ -1,4 +1,5 @@
 import 'package:aplikasi_tokped/features/live/screen/reels_page.dart';
+import 'package:aplikasi_tokped/features/notification/data/notification_controller.dart';
 import 'package:aplikasi_tokped/features/profile/presentation/pages/profile_page.dart';
 import 'package:flutter/material.dart';
 
@@ -21,17 +22,31 @@ class _NavigationMenuState extends State<NavigationMenu> {
   //simpen halaman yg pernah dibuka
   final Set<int> _visitedPages = {0};
 
+  @override
+  void initState(){
+    super.initState();
+    //ambil jumlah notifikasi belum dibaca
+    NotificationController.instance.refreshUnreadCount();
+  }
+
   //pindah halaman saat navbar ditekan
   void _changePage(int index) {
     if (index == _selectedIndex) {
       return;
     }
 
+    final alreadyVisited = _visitedPages.contains(index);
+
     setState(() {
       _selectedIndex = index;
       _visitedPages.add(index);
     });
+  
+
+  if (index == 2 && alreadyVisited){
+    NotificationController.instance.loadNotifications();
   }
+}
 
   Widget _buildPage(int index) {
     if (!_visitedPages.contains(index)) {
@@ -70,18 +85,3 @@ class _NavigationMenuState extends State<NavigationMenu> {
   }
 }
 
-//halaman sementara sebelum halaman asli diintegrasikan
-class _TemporaryPage extends StatelessWidget {
-  final String title;
-
-  const _TemporaryPage({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-
-      body: Center(child: Text('Halaman $title')),
-    );
-  }
-}

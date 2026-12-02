@@ -13,7 +13,7 @@ class NotificationItem extends StatelessWidget {
     required this.onTap,
   });
 
-    IconData get _categoryIcon {
+  IconData get _categoryIcon {
     switch (notification.category) {
       case NotificationCategory.order:
         return Icons.local_shipping_outlined;
@@ -28,7 +28,7 @@ class NotificationItem extends StatelessWidget {
     }
   }
 
-    Color get _categoryColor {
+  Color get _categoryColor {
     switch (notification.category) {
       case NotificationCategory.order:
         return AppColors.deepGreen;
@@ -43,7 +43,7 @@ class NotificationItem extends StatelessWidget {
     }
   }
 
-    String _formatTime(DateTime time) {
+  String _formatTime(DateTime time) {
     final difference = DateTime.now().difference(time);
 
     if (difference.isNegative || difference.inMinutes < 1) {
@@ -68,38 +68,28 @@ class NotificationItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.transparent,
+      color: notification.isRead
+          ? AppColors.white
+          : const Color(0xFFF3FCF7),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
-        child: Ink(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: notification.isRead
-                ? Colors.white
-                : const Color(0xFFF3FCF7),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: notification.isRead
-                  ? AppColors.border
-                  : AppColors.softMint,
-            ),
-          ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ikon dari kategori 
+              // ikon dari kategori
               Container(
-                width: 47,
-                height: 47,
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
                   color: AppColors.paleMint,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   _categoryIcon,
                   color: _categoryColor,
-                  size: 24,
+                  size: 22,
                 ),
               ),
 
@@ -124,7 +114,6 @@ class NotificationItem extends StatelessWidget {
                             ),
                           ),
                         ),
-
                         if (!notification.isRead)
                           Container(
                             width: 8,
@@ -137,7 +126,7 @@ class NotificationItem extends StatelessWidget {
                       ],
                     ),
 
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
 
                     Text(
                       notification.message,
@@ -150,13 +139,13 @@ class NotificationItem extends StatelessWidget {
                       ),
                     ),
 
-                    const SizedBox(height: 9),
+                    const SizedBox(height: 6),
 
                     Text(
-                      '${notification.storeName}  •  ${_formatTime(notification.createdAt)}',
+                      '${notification.storeName}  -  ${_formatTime(notification.createdAt)}',
                       style: const TextStyle(
                         color: AppColors.mutedText,
-                        fontSize: 10,
+                        fontSize: 11,
                       ),
                     ),
                   ],
