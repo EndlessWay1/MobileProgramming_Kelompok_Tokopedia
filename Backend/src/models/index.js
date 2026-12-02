@@ -26,6 +26,7 @@ try {
 
   logger.info('Successfully connected to MongoDB');
   // logger.info(`Connecting to: ${connectionString.toString()}`);
+   logger.info(`Database yang dipakai: ${mongoose.connection.name}`);
 } catch (err) {
   logger.error('MongoDB connection failed:', err);
   logger.error(err.stack);
@@ -55,5 +56,6 @@ await Promise.all(
     dbExports[model.modelName] = model;
   })
 );
+
 
 export default dbExports;

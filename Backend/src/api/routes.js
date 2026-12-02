@@ -3,6 +3,7 @@ import itemsRoute from './components/items/items-route.js';
 import videoRoute from './components/comments/comment-route.js';
 import notificationRoute from './components/notifications/notifications-route.js';
 import voucherRoute from './components/vouchers/voucher-route.js';
+import authRoute from './components/auth/auth-route.js';
 import { Readable } from 'node:stream';
 
 export default () => {
@@ -61,6 +62,7 @@ export default () => {
   itemsRoute(app);
   notificationRoute(app);
   voucherRoute(app);
-
+  authRoute(app);
+  
   return app;
 };
