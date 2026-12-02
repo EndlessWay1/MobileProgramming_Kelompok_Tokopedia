@@ -12,11 +12,33 @@ import 'package:aplikasi_tokped/config.dart';
 
 
 Future<List<ShoppingItem>> fetchShoppingItem() async {
-  final response = await http.Client().get(
-    Uri.parse('${AppConfig.baseUrl}/api/items'),
-  );
+  final client = http.Client();
+  final List<ShoppingItem> allItems = [];
+  int page = 1;
+  bool hasNextPage = true;
 
-  return compute(parseShoppingItem, response.body);
+  try {
+    while (hasNextPage) {
+      final response = await client.get(
+        Uri.parse('${AppConfig.baseUrl}/api/items?page=$page&limit=100'),
+      );
+
+      if (response.statusCode != 200) {
+        throw Exception('Failed to load items: ${response.statusCode}');
+      }
+
+      final parsed = jsonDecode(response.body) as Map<String, dynamic>;
+      final items = await compute(parseShoppingItem, response.body);
+      allItems.addAll(items);
+
+      hasNextPage = parsed['pagination']?['hasNextPage'] == true;
+      page++;
+    }
+
+    return allItems;
+  } finally {
+    client.close();
+  }
 }
 
 Future<List<Comments>> fetchComments(String id) async {
