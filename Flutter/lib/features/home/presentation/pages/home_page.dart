@@ -13,6 +13,8 @@ import 'package:aplikasi_tokped/features/voucher/data/voucher_controller.dart';
 import 'package:aplikasi_tokped/features/voucher/presentation/pages/voucher_page.dart';
 import 'package:aplikasi_tokped/models/shopping_item.dart';
 import 'package:aplikasi_tokped/utils.dart';
+import 'package:aplikasi_tokped/features/favorite/data/favorite_controller.dart';
+import 'package:aplikasi_tokped/features/favorite/data/favorite_actions.dart';
 
 import '../widgets/home_category_chips.dart';
 import '../widgets/home_product_card.dart';
@@ -358,21 +360,26 @@ class _HomePageState extends State<HomePage> {
                             delegate: SliverChildBuilderDelegate(
                               (context, index) {
                                 final item = products[index];
-                                return HomeProductCard(
-                                  item: item,
-                                  onTap: () {
-                                    SearchHistoryController.instance.add(_query);
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => ProductDetailPage(
-                                          product: _toDetail(item),
-                                          shoppingItem: item,
+                                return ListenableBuilder(
+                                  listenable: FavoriteController.instance,
+                                  builder: (context, _) => HomeProductCard(
+                                    item: item,
+                                    isFavorite: FavoriteController.instance.isFavorite(item),
+                                    onToggleFavorite: () => toggleFavorite(context, item),
+                                    onTap: () {
+                                      SearchHistoryController.instance.add(_query);
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => ProductDetailPage(
+                                            product: _toDetail(item),
+                                            shoppingItem: item,
+                                          ),
                                         ),
-                                      ),
-                                    );
-                                  },
-                                  onAddToCart: () => _addToCart(item),
+                                      );
+                                    },
+                                    onAddToCart: () => _addToCart(item),
+                                  ),
                                 );
                               },
                               childCount: products.length,

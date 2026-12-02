@@ -5,6 +5,8 @@ import 'package:aplikasi_tokped/features/cart/presentation/pages/cart_page.dart'
 import 'package:aplikasi_tokped/features/profile/data/secure_storage.dart';
 import 'package:aplikasi_tokped/features/profile/presentation/pages/register_page.dart';
 import 'package:aplikasi_tokped/models/shopping_item.dart';
+import 'package:aplikasi_tokped/features/favorite/data/favorite_controller.dart';
+import 'package:aplikasi_tokped/features/favorite/data/favorite_actions.dart';
 
 class MockProductItem {
   final String title;
@@ -48,7 +50,6 @@ class ProductDetailPage extends StatefulWidget {
 
 class _ProductDetailPageState extends State<ProductDetailPage> {
   int _currentImageIndex = 0;
-  bool _isFavorite = false;
 
   final MockProductItem _defaultProduct = const MockProductItem(
     title: 'Trail Running Shoe',
@@ -230,15 +231,18 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                         'Terjual ${item.stock}',
                         style: const TextStyle(color: Colors.grey),
                       ),
-                      IconButton(
-                        icon: Icon(
-                          _isFavorite ? Icons.favorite : Icons.favorite_border,
-                          color: _isFavorite ? Colors.red : Colors.grey,
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            _isFavorite = !_isFavorite;
-                          });
+                      ListenableBuilder(
+                        listenable: FavoriteController.instance,
+                        builder: (context, _) {
+                          final si = widget.shoppingItem;
+                          final isFav = si != null && FavoriteController.instance.isFavorite(si);
+                          return IconButton(
+                            icon: Icon(
+                              isFav ? Icons.favorite : Icons.favorite_border,
+                              color: isFav ? const Color(0xFFE53935) : Colors.grey,
+                            ),
+                            onPressed: si == null ? null : () => toggleFavorite(context, si),
+                          );
                         },
                       ),
                     ],

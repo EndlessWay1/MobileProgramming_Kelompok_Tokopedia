@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:aplikasi_tokped/core/app_colors.dart';
 import 'package:aplikasi_tokped/features/checkout/data/order_storage.dart';
 import 'package:aplikasi_tokped/features/checkout/presentation/widgets/product_card.dart';
+import 'package:aplikasi_tokped/features/favorite/data/favorite_controller.dart';
+import 'package:aplikasi_tokped/features/favorite/presentation/pages/favorite_page.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/secure_storage.dart';
@@ -201,6 +204,324 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  Widget _sectionTitle(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10, left: 2),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w800,
+          color: AppColors.darkPine,
+        ),
+      ),
+    );
+  }
+
+  // header hijau gradasi: avatar inisial + nama + email
+  Widget _buildHeader() {
+    final initial = username.isNotEmpty ? username[0].toUpperCase() : '?';
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(
+        20,
+        MediaQuery.of(context).padding.top + 18,
+        20,
+        30,
+      ),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.deepGreen, AppColors.primaryGreen],
+        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
+      ),
+      child: Column(
+        children: [
+          const Text(
+            'Profil Saya',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 22),
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white.withValues(alpha: 0.25),
+            ),
+            child: CircleAvatar(
+              radius: 42,
+              backgroundColor: AppColors.softMint,
+              child: Text(
+                initial,
+                style: const TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.deepGreen,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            username,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+              letterSpacing: -0.3,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            email,
+            style: TextStyle(
+              fontSize: 14,
+              color: Colors.white.withValues(alpha: 0.85),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // kartu produk favorit + preview 3 foto produk
+  Widget _buildFavoriteCard() {
+    return ListenableBuilder(
+      listenable: FavoriteController.instance,
+      builder: (context, _) {
+        final favs = FavoriteController.instance.items;
+        final preview = favs.take(3).toList();
+
+        return Material(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const FavoritePage()),
+              );
+            },
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: const BoxDecoration(
+                      color: AppColors.paleMint,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.favorite_rounded,
+                      color: Color(0xFFE53935),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Produk Favorit',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.darkPine,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          favs.isEmpty
+                              ? 'Belum ada produk yang kamu sukai'
+                              : '${favs.length} produk tersimpan',
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            color: AppColors.mutedText,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (preview.isNotEmpty)
+                    SizedBox(
+                      width: 30.0 + (preview.length - 1) * 20,
+                      height: 30,
+                      child: Stack(
+                        children: [
+                          for (var i = 0; i < preview.length; i++)
+                            Positioned(
+                              left: i * 20.0,
+                              child: Container(
+                                width: 30,
+                                height: 30,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: AppColors.paleMint,
+                                  border: Border.all(
+                                    color: AppColors.white,
+                                    width: 2,
+                                  ),
+                                ),
+                                child: ClipOval(
+                                  child: CachedNetworkImage(
+                                    imageUrl: preview[i].thumbnail,
+                                    fit: BoxFit.cover,
+                                    errorWidget: (_, _, _) => const Icon(
+                                      Icons.image_not_supported_outlined,
+                                      size: 14,
+                                      color: AppColors.mutedText,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(width: 6),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.mutedText,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // kotak status pesanan (dikirim / sudah tiba)
+  Widget _buildOrderTile({
+    required IconData icon,
+    required String label,
+    required int count,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: AppColors.white,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Badge(
+                isLabelVisible: count > 0,
+                backgroundColor: const Color(0xFFE53935),
+                label: Text('$count'),
+                child: Container(
+                  width: 46,
+                  height: 46,
+                  decoration: const BoxDecoration(
+                    color: AppColors.paleMint,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: AppColors.deepGreen),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.darkPine,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                count > 0 ? '$count barang' : 'Belum ada',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.mutedText,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAddressCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: const BoxDecoration(
+              color: AppColors.paleMint,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.location_on_outlined,
+              color: AppColors.deepGreen,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Alamat Pengiriman',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.darkPine,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  location != '' ? location : 'Belum ada alamat pengiriman',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    height: 1.3,
+                    color: AppColors.mutedText,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
@@ -231,244 +552,75 @@ class _ProfilePageState extends State<ProfilePage> {
 
     return Scaffold(
       backgroundColor: AppColors.paleMint,
-      appBar: AppBar(
-        backgroundColor: AppColors.paleMint,
-        elevation: 0,
-        centerTitle: true,
-        title: Text(
-          'Profil Saya',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: AppColors.darkPine,
-          ),
-        ),
-      ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(20),
         child: Column(
           children: [
-            CircleAvatar(
-              radius: 42,
-              backgroundColor: AppColors.softMint,
-              child: Icon(
-                Icons.person_rounded,
-                size: 48,
-                color: AppColors.deepGreen,
-              ),
-            ),
-            SizedBox(height: 14),
-            Text(
-              username,
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: AppColors.darkPine,
-              ),
-            ),
-            SizedBox(height: 4),
-            Text(
-              email,
-              style: TextStyle(fontSize: 14, color: AppColors.deepGreen),
-            ),
-            SizedBox(height: 22),
-
-            // bagian transaksi
-            Card(
-              color: Colors.white,
-              elevation: 2,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Transaksi',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.darkPine,
-                          ),
-                        ),
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          size: 15,
-                          color: AppColors.darkPine,
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        InkWell(
-                          onTap: () => bukaListPesanan(false),
-                          child: Column(
-                            children: [
-                              Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  Icon(
-                                    Icons.local_shipping_outlined,
-                                    size: 32,
-                                    color: AppColors.darkPine,
-                                  ),
-                                  if (dikirimCount > 0)
-                                    Positioned(
-                                      right: -6,
-                                      top: -6,
-                                      child: CircleAvatar(
-                                        radius: 9,
-                                        backgroundColor: Colors.redAccent,
-                                        child: Text(
-                                          '$dikirimCount',
-                                          style: TextStyle(
-                                            fontSize: 10,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                              SizedBox(height: 6),
-                              Text(
-                                'Dikirim',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.darkPine,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        InkWell(
-                          onTap: () => bukaListPesanan(true),
-                          child: Column(
-                            children: [
-                              Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  Icon(
-                                    Icons.assignment_turned_in_outlined,
-                                    size: 32,
-                                    color: AppColors.darkPine,
-                                  ),
-                                  if (sudahTibaCount > 0)
-                                    Positioned(
-                                      right: -6,
-                                      top: -6,
-                                      child: CircleAvatar(
-                                        radius: 9,
-                                        backgroundColor: Colors.redAccent,
-                                        child: Text(
-                                          '$sudahTibaCount',
-                                          style: TextStyle(
-                                            fontSize: 10,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                              SizedBox(height: 6),
-                              Text(
-                                'Sudah tiba',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.darkPine,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            SizedBox(height: 14),
-
-            // alamat pengiriman
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Row(
+            _buildHeader(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: AppColors.softMint,
-                    child: Icon(
-                      Icons.location_on_outlined,
-                      color: AppColors.deepGreen,
-                    ),
+                  _sectionTitle('Koleksi Saya'),
+                  _buildFavoriteCard(),
+
+                  const SizedBox(height: 22),
+                  _sectionTitle('Transaksi'),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: _buildOrderTile(
+                          icon: Icons.local_shipping_outlined,
+                          label: 'Dikirim',
+                          count: dikirimCount,
+                          onTap: () => bukaListPesanan(false),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildOrderTile(
+                          icon: Icons.assignment_turned_in_outlined,
+                          label: 'Sudah tiba',
+                          count: sudahTibaCount,
+                          onTap: () => bukaListPesanan(true),
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Alamat Pengiriman',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.darkPine,
-                          ),
+
+                  const SizedBox(height: 22),
+                  _sectionTitle('Alamat'),
+                  _buildAddressCard(),
+
+                  const SizedBox(height: 26),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: OutlinedButton.icon(
+                      onPressed: bukaDialogLogout,
+                      icon: const Icon(
+                        Icons.logout,
+                        color: Colors.redAccent,
+                        size: 20,
+                      ),
+                      label: const Text(
+                        'Keluar dari Akun',
+                        style: TextStyle(
+                          color: Colors.redAccent,
+                          fontWeight: FontWeight.bold,
                         ),
-                        SizedBox(height: 4),
-                        Text(
-                          location != ''
-                              ? location
-                              : 'Belum ada alamat pengiriman',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.deepGreen,
-                          ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        side: const BorderSide(color: Colors.redAccent),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ],
-              ),
-            ),
-
-            SizedBox(height: 26),
-
-            SizedBox(
-              width: double.infinity,
-              height: 46,
-              child: OutlinedButton.icon(
-                onPressed: bukaDialogLogout,
-                icon: Icon(Icons.logout, color: Colors.redAccent, size: 20),
-                label: Text(
-                  'Keluar dari Akun',
-                  style: TextStyle(
-                    color: Colors.redAccent,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  side: BorderSide(color: Colors.redAccent),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
               ),
             ),
           ],
