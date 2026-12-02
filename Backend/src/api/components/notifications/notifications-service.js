@@ -2,9 +2,19 @@ import dbExports from "../../../models/index.js";
 
 const {Notifications} = dbExports;
 
+
+const buildUserFilter = (username) => {
+  const clean = username ? String(username).trim().toLowerCase() : '';
+  if (clean) {
+    return { $or: [{ username: clean }, { username: null }] };
+  }
+  // jika belum login, hanya tampilkan notifikasi broadcast 
+  return { username: null };
+};
+
 //ambil daftar notifikasi
-const getNotifications = async ({ category, limit = 50 } = {}) => {
-    const filter = {};
+const getNotifications = async ({ category, limit = 50, username } = {}) => {
+    const filter = buildUserFilter(username);
 
     if (category) {
         filter.category = category;
@@ -19,8 +29,9 @@ const getNotifications = async ({ category, limit = 50 } = {}) => {
 };
 
 //hitung notifikasi yang belum dibaca
-const getUnreadCount = async () => {
+const getUnreadCount = async (username) => {
     return Notifications.countDocuments({
+        ...buildUserFilter(username),
         isRead: false,
     });
 };
@@ -47,9 +58,10 @@ const markNotificationAsRead = async (id) => {
 };
 
 //buat tandain seluruh notifikasi sudah dibaca
-const markAllNotificationsAsRead = async () => {
+const markAllNotificationsAsRead = async (username) => {
     return Notifications.updateMany(
         {
+            ...buildUserFilter(username),
             isRead: false,
         },
         {
