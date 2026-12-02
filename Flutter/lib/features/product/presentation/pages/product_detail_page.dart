@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:aplikasi_tokped/features/checkout/presentation/pages/checkout_page.dart';
+import 'package:aplikasi_tokped/core/app_colors.dart';
 import 'package:aplikasi_tokped/features/cart/data/cart_controller.dart';
 import 'package:aplikasi_tokped/features/cart/presentation/pages/cart_page.dart';
+import 'package:aplikasi_tokped/features/chat/data/seller_chat_service.dart';
+import 'package:aplikasi_tokped/features/chat/presentation/pages/seller_chat_page.dart';
+import 'package:aplikasi_tokped/features/checkout/presentation/pages/checkout_page.dart';
+import 'package:aplikasi_tokped/features/checkout/presentation/widgets/product_card.dart'
+    show formatRp;
 import 'package:aplikasi_tokped/features/profile/data/secure_storage.dart';
 import 'package:aplikasi_tokped/features/profile/presentation/pages/register_page.dart';
 import 'package:aplikasi_tokped/models/shopping_item.dart';
-import 'package:aplikasi_tokped/features/favorite/data/favorite_controller.dart';
-import 'package:aplikasi_tokped/features/favorite/data/favorite_actions.dart';
+
+import 'package:aplikasi_tokped/features/product/presentation/widget/product_detail_bottom_bar.dart';
+import 'package:aplikasi_tokped/features/product/presentation/widget/product_detail_gallery.dart';
+import 'package:aplikasi_tokped/features/product/presentation/widget/product_detail_info_sections.dart';
+import 'package:aplikasi_tokped/features/product/presentation/widget/product_detail_price_card.dart';
 
 class MockProductItem {
   final String title;
@@ -36,7 +44,7 @@ class MockProductItem {
   });
 }
 
-class ProductDetailPage extends StatefulWidget {
+class ProductDetailPage extends StatelessWidget {
   final MockProductItem? product;
 
   // Data asli produk
@@ -44,14 +52,7 @@ class ProductDetailPage extends StatefulWidget {
 
   const ProductDetailPage({super.key, this.product, this.shoppingItem});
 
-  @override
-  State<ProductDetailPage> createState() => _ProductDetailPageState();
-}
-
-class _ProductDetailPageState extends State<ProductDetailPage> {
-  int _currentImageIndex = 0;
-
-  final MockProductItem _defaultProduct = const MockProductItem(
+  static const MockProductItem _defaultProduct = MockProductItem(
     title: 'Trail Running Shoe',
     description:
         'Lightweight mesh upper with a grippy outsole for wet trails. Designed with high durability and breathability for outdoor and running enthusiasts.',
@@ -69,363 +70,209 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     ],
   );
 
+  // Harga di data disimpan dalam ribuan, jadi dikali 1000 sebelum diformat.
+  String _rp(int price) => 'Rp ${formatRp(price * 1000)}';
+
   @override
   Widget build(BuildContext context) {
-    final item = widget.product ?? _defaultProduct;
-    final themeColor = Theme.of(context).primaryColor;
+    final item = product ?? _defaultProduct;
     final int discountedPrice =
         (item.price * (1 - item.discountPercentage / 100)).round();
 
     return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 0,
-        title: const Text(
-          'Detail Produk',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.share_outlined),
-            onPressed: () {},
+      backgroundColor: AppColors.paleMint,
+      body: CustomScrollView(
+        slivers: [
+          _buildAppBar(context),
+          SliverToBoxAdapter(
+            child: ProductDetailGallery(images: item.images),
           ),
-          ListenableBuilder(
-            listenable: CartController.instance,
-            builder: (context, _) {
-              final count = CartController.instance.totalQuantity;
-              return IconButton(
-                icon: Badge(
-                  isLabelVisible: count > 0,
-                  label: Text('$count'),
-                  child: const Icon(Icons.shopping_cart_outlined),
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 20),
+                ProductDetailReveal(
+                  index: 0,
+                  child: ProductDetailTitleBlock(
+                    brand: item.brand,
+                    category: item.category,
+                    title: item.title,
+                    rating: item.rating,
+                    shoppingItem: shoppingItem,
+                  ),
                 ),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const CartPage()),
-                  );
-                },
-              );
-            },
+                const SizedBox(height: 18),
+                ProductDetailReveal(
+                  index: 1,
+                  child: ProductDetailPriceCard(
+                    price: item.price,
+                    discountedPrice: discountedPrice,
+                    discountPercentage: item.discountPercentage,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ProductDetailReveal(
+                  index: 2,
+                  child: ProductDetailStatTiles(
+                    rating: item.rating,
+                    stock: item.stock,
+                    discountPercentage: item.discountPercentage,
+                    category: item.category,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ProductDetailReveal(
+                  index: 3,
+                  child: ProductDetailSpecs(
+                    brand: item.brand,
+                    category: item.category,
+                    sku: item.sku,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ProductDetailReveal(
+                  index: 4,
+                  child: ProductDetailDescription(
+                    description: item.description,
+                  ),
+                ),
+                SizedBox(height: 24 + MediaQuery.of(context).padding.bottom),
+              ],
+            ),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
-              children: [
-                SizedBox(
-                  height: 320,
-                  width: double.infinity,
-                  child: PageView.builder(
-                    itemCount: item.images.length,
-                    onPageChanged: (index) {
-                      setState(() {
-                        _currentImageIndex = index;
-                      });
-                    },
-                    itemBuilder: (context, index) {
-                      return Image.network(
-                        item.images[index],
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            color: Colors.grey.shade200,
-                            child: const Center(
-                              child: Icon(
-                                Icons.image_not_supported,
-                                size: 64,
-                                color: Colors.grey,
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ),
-                Positioned(
-                  bottom: 12,
-                  right: 12,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color.fromRGBO(0, 0, 0, 0.6),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      '${_currentImageIndex + 1}/${item.images.length}',
-                      style: const TextStyle(color: Colors.white, fontSize: 12),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Container(
-              color: Colors.white,
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        'Rp $discountedPrice.000',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: themeColor,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Rp ${item.price}.000',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey,
-                          decoration: TextDecoration.lineThrough,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: Colors.red.shade50,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          '${item.discountPercentage}%',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.red,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    item.title,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      const Icon(Icons.star, color: Colors.amber, size: 18),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${item.rating}',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      const Spacer(),
-                      Text(
-                        'Terjual ${item.stock}',
-                        style: const TextStyle(color: Colors.grey),
-                      ),
-                      ListenableBuilder(
-                        listenable: FavoriteController.instance,
-                        builder: (context, _) {
-                          final si = widget.shoppingItem;
-                          final isFav = si != null && FavoriteController.instance.isFavorite(si);
-                          return IconButton(
-                            icon: Icon(
-                              isFav ? Icons.favorite : Icons.favorite_border,
-                              color: isFav ? const Color(0xFFE53935) : Colors.grey,
-                            ),
-                            onPressed: si == null ? null : () => toggleFavorite(context, si),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            Container(
-              color: Colors.white,
-              padding: const EdgeInsets.all(16),
-              width: double.infinity,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Informasi Produk',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  _buildInfoRow('Brand', item.brand),
-                  const Divider(height: 16),
-                  _buildInfoRow('Kategori', item.category),
-                  const Divider(height: 16),
-                  _buildInfoRow('SKU', item.sku),
-                  const Divider(height: 16),
-                  _buildInfoRow('Sisa Stok', '${item.stock} pcs'),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            Container(
-              color: Colors.white,
-              padding: const EdgeInsets.all(16),
-              width: double.infinity,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Deskripsi Produk',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    item.description,
-                    style: const TextStyle(fontSize: 14, height: 1.5),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 80 + MediaQuery.of(context).padding.bottom),
-          ],
+      bottomNavigationBar: ProductDetailBottomBar(
+        formattedPrice: _rp(discountedPrice),
+        onChatTap: () => _openChat(context, item, discountedPrice),
+        onAddToCart: () => _addToCart(context),
+        onBuyNow: () => _buyNow(context, item, discountedPrice),
+      ),
+    );
+  }
+
+  Widget _buildAppBar(BuildContext context) {
+    return SliverAppBar(
+      pinned: true,
+      backgroundColor: AppColors.white,
+      surfaceTintColor: Colors.transparent,
+      automaticallyImplyLeading: false,
+      leadingWidth: 60,
+      titleSpacing: 0,
+      leading: Padding(
+        padding: const EdgeInsets.only(left: 12),
+        child: ProductDetailRoundButton(
+          icon: Icons.arrow_back_rounded,
+          onPressed: () => Navigator.maybePop(context),
         ),
       ),
-      bottomSheet: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: const [
-            BoxShadow(
-              color: Color.fromRGBO(0, 0, 0, 0.05),
-              blurRadius: 10,
-              offset: Offset(0, -3),
-            ),
-          ],
+      title: const Text(
+        'Detail Produk',
+        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+      ),
+      actions: [
+        ListenableBuilder(
+          listenable: CartController.instance,
+          builder: (context, _) {
+            return ProductDetailRoundButton(
+              icon: Icons.shopping_cart_outlined,
+              badgeCount: CartController.instance.totalQuantity,
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const CartPage()),
+                );
+              },
+            );
+          },
         ),
-        child: SafeArea(
-          top: false,
-          child: Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.chat_outlined),
-                onPressed: () {},
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: themeColor,
-                    side: BorderSide(color: themeColor),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  onPressed: () {
-                    // kalau halaman dibuka tanpa data asli (produk contoh), tidak ada yang dimasukkan
-                    final shoppingItem = widget.shoppingItem;
-                    final success = shoppingItem != null && CartController.instance.add(shoppingItem);
-                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          success
-                              ? 'Produk berhasil ditambahkan ke keranjang'
-                              : 'Produk tidak bisa ditambahkan (stok habis / sudah maksimal)',
-                        ),
-                        duration: const Duration(seconds: 1),
-                      ),
-                    );
-                  },
-                  child: const Text(
-                    '+ Keranjang',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: themeColor,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  onPressed: () async {
-                    final profile = await ProfileStorage.getProfile();
-                    final username = profile['username']?.trim() ?? '';
-                    if (!context.mounted) return;
+        const SizedBox(width: 12),
+      ],
+    );
+  }
 
-                    if (username.isEmpty) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => RegisterPage(
-                            onRegisterSuccess: () {
-                              Navigator.pop(context);
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => CheckoutPage(
-                                    title: item.title,
-                                    price: discountedPrice,
-                                    brand: item.brand,
-                                    thumbnail: item.thumbnail,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      );
-                      return;
-                    }
-
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => CheckoutPage(
-                          title: item.title,
-                          price: discountedPrice,
-                          brand: item.brand,
-                          thumbnail: item.thumbnail,
-                        ),
-                      ),
-                    );
-                  },
-                  child: const Text(
-                    'Beli Langsung',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
-            ],
+  void _openChat(
+    BuildContext context,
+    MockProductItem item,
+    int discountedPrice,
+  ) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SellerChatPage(
+          product: ChatProductInfo(
+            title: item.title,
+            brand: item.brand,
+            category: item.category,
+            sku: item.sku,
+            description: item.description,
+            thumbnail: item.thumbnail,
+            price: item.price,
+            discountedPrice: discountedPrice,
+            discountPercentage: item.discountPercentage,
+            stock: item.stock,
+            rating: item.rating,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildInfoRow(String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 14)),
-        Text(
-          value,
-          style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+  void _addToCart(BuildContext context) {
+    // kalau halaman dibuka tanpa data asli (produk contoh), tidak ada yang dimasukkan
+    final item = shoppingItem;
+    final success = item != null && CartController.instance.add(item);
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          success
+              ? 'Produk berhasil ditambahkan ke keranjang'
+              : 'Produk tidak bisa ditambahkan (stok habis / sudah maksimal)',
         ),
-      ],
+        duration: const Duration(seconds: 1),
+      ),
+    );
+  }
+
+  Future<void> _buyNow(
+    BuildContext context,
+    MockProductItem item,
+    int discountedPrice,
+  ) async {
+    final profile = await ProfileStorage.getProfile();
+    final username = profile['username']?.trim() ?? '';
+    if (!context.mounted) return;
+
+    Widget checkout() => CheckoutPage(
+          title: item.title,
+          price: discountedPrice,
+          brand: item.brand,
+          thumbnail: item.thumbnail,
+        );
+
+    if (username.isEmpty) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => RegisterPage(
+            onRegisterSuccess: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => checkout()),
+              );
+            },
+          ),
+        ),
+      );
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => checkout()),
     );
   }
 }
