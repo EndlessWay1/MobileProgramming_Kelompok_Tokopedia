@@ -11,6 +11,7 @@ import 'package:aplikasi_tokped/features/profile/presentation/pages/register_pag
 import 'package:aplikasi_tokped/features/search/data/search_history_controller.dart';
 import 'package:aplikasi_tokped/features/voucher/data/voucher_controller.dart';
 import 'package:aplikasi_tokped/features/voucher/presentation/pages/voucher_page.dart';
+import 'package:aplikasi_tokped/features/auth/data/auth_controller.dart';
 import 'package:aplikasi_tokped/models/shopping_item.dart';
 import 'package:aplikasi_tokped/utils.dart';
 import 'package:aplikasi_tokped/features/favorite/data/favorite_controller.dart';
@@ -33,10 +34,11 @@ class _HomePageState extends State<HomePage> {
   String _query = '';
   String _selectedCategory = 'Semua';
 
-  late final VoucherApi voucherApi = VoucherApi(
-    '${AppConfig.baseUrl}/api',
-    () async => null,
-  );
+late final VoucherApi voucherApi = VoucherApi(
+  '${AppConfig.baseUrl}/api',
+  AuthController.instance.getToken,
+  onUnauthorized: AuthController.instance.invalidate,
+);
 
   late Future<List<ShoppingItem>> _itemsFuture = fetchShoppingItem();
 
@@ -265,6 +267,7 @@ class _HomePageState extends State<HomePage> {
                                   VoucherPage(api: voucherApi),
                                   'Login dulu untuk putar voucher',
                                 ),
+                                api: voucherApi,
                               ),
                               const SizedBox(height: 16),
                               HomeCategoryChips(

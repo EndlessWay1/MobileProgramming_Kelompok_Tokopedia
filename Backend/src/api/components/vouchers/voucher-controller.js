@@ -1,4 +1,4 @@
-import { spinVoucher, getMyVouchers } from './voucher-service.js';
+import { spinVoucher, getMyVouchers, useVouchers } from './voucher-service.js';
 
 // Spinwheel
 const makeSpin = async (req, res) => {
@@ -61,4 +61,29 @@ const filterMyVouchers = async (req, res) => {
   }
 };
 
-export { makeSpin, filterMyVouchers };
+const redeemVouchers = async (req, res) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
+    }
+
+    const { voucherIds } = req.body;
+    if (!Array.isArray(voucherIds) || voucherIds.length === 0) {
+      return res
+        .status(400)
+        .json({ success: false, message: 'voucherIds wajib diisi' });
+    }
+
+    await useVouchers(userId, voucherIds);
+    res.status(200).json({ success: true, message: 'Voucher berhasil dipakai' });
+  } catch (error) {
+    res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+export { 
+  makeSpin, 
+  filterMyVouchers,
+  redeemVouchers
+};

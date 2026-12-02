@@ -38,6 +38,10 @@ const csrfMiddleware = (req, res, next) => {
     return next();
   }
 
+   if (req.originalUrl.startsWith('/api/vouchers')) {
+    return next();
+  }
+  
   // 2. For POST, PUT, and DELETE requests, verify the CSRF token
   if (['POST', 'PUT', 'DELETE'].includes(req.method)) {
     const csrfTokenClient = req.headers['x-csrf-token']; // Token from the client request

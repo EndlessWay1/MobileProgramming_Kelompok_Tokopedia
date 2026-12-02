@@ -10,10 +10,10 @@ class AppConfig {
 
     // Android emulator: localhost = emulator itu sendiri, komputer = 10.0.2.2
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      return 'https://tokopediabackend-xi.vercel.app';
+      return 'http://localhost:5000';
     }
 
     // Web, iOS simulator, Windows/macOS/Linux desktop
-    return 'https://tokopediabackend-xi.vercel.app';
+    return 'http://localhost:5000';
   }
 }

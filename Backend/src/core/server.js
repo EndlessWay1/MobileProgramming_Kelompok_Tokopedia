@@ -26,7 +26,7 @@ app.use(
     // origin: process.env.ORIGIN,
     methods: ['POST', 'GET', 'PATCH', 'PUT', 'DELETE', 'OPTIONS',],
     // credentials: true,
-    allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
+    allowedHeaders: ['Content-Type', 'X-CSRF-Token', 'Authorization'],
   })
 );
 

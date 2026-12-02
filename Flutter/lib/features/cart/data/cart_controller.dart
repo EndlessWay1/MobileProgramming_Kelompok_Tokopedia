@@ -110,6 +110,15 @@ class CartController extends ChangeNotifier {
   int get selectedTotal =>
       selectedEntries.fold(0, (sum, e) => sum + e.subtotal);
 
+  Map<String, int> get selectedTotalByCategory {
+    final map = <String, int>{};
+    for (final e in selectedEntries) {
+      final k = e.item.category.trim().toLowerCase();
+      map[k] = (map[k] ?? 0) + e.subtotal * 1000;
+    }
+    return map;
+  }
+
   bool get allSelected =>
       _entries.isNotEmpty && _entries.every((e) => e.isSelected);
 

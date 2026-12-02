@@ -1,29 +1,20 @@
-import jwt from 'jsonwebtoken';
+import { verifyToken } from '../components/auth/auth-service.js';
 
 const authMiddleware = (req, res, next) => {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
 
-  if (!token) {
+  const payload = token ? verifyToken(token) : null;
+
+  if (!payload) {
     return res.status(401).json({
       success: false,
       message: 'Unauthorized',
     });
   }
 
-  try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
-
-    
-    req.user = { id: String(payload.id || payload.sub) };
-
-    return next();
-  } catch (error) {
-    return res.status(401).json({
-      success: false,
-      message: 'Token tidak valid atau kedaluwarsa',
-    });
-  }
+  req.user = { id: payload.id };
+  return next();
 };
 
 export default authMiddleware;

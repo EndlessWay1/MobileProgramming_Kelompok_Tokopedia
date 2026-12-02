@@ -7,6 +7,7 @@ class CheckoutItem {
   String brand;
   String thumbnail;
   int quantity;
+  String category;
 
   CheckoutItem({
     required this.title,
@@ -14,6 +15,7 @@ class CheckoutItem {
     this.brand = '',
     this.thumbnail = '',
     this.quantity = 1,
+    this.category = '',
   }) {
     // kadang harga dari dummyjson masih dollar jadi dikali 1000 dulu
     if (price > 0 && price <= 10000) {

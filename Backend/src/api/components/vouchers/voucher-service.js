@@ -86,4 +86,27 @@ const getMyVouchers = async (userId, status) => {
   return status ? result.filter((v) => v.status === status) : result;
 };
 
-export { spinVoucher, getMyVouchers };
+const useVouchers = async (userId, ids) => {
+  const uniqueIds = [...new Set(ids)];
+  const filter = {
+    _id: { $in: uniqueIds },
+    userId,
+    status: 'unused',
+    expiresAt: { $gt: new Date() },
+  };
+
+  const count = await Vouchers.countDocuments(filter);
+  if (count !== uniqueIds.length) {
+    throw new Error('Voucher tidak valid atau sudah dipakai');
+  }
+
+  await Vouchers.updateMany(filter, {
+    $set: { status: 'used', usedAt: new Date() },
+  });
+};
+
+export { 
+  spinVoucher, 
+  getMyVouchers, 
+  useVouchers
+};
