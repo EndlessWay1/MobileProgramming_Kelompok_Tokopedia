@@ -249,6 +249,216 @@ const itemsData = [
     video:
       'https://drive.google.com/uc?id=1lYmxaBhZqE87fTuX7voeOyPXFo_cQ8tD&export=download',
   },
+  {
+    title: 'UV Shield Essential Sunscreen Gel SPF 35 PA+++ 40ml',
+    description:
+      'Sunscreen gel harian kemasan 40ml tanpa white cast dan bebas alkohol. Nyaman dipakai di bawah makeup maupun aktivitas luar ruangan.',
+    price: 38,
+    rating: 4.8,
+    stock: 86,
+    brand: 'Wardah',
+    category: 'cosmetics',
+    sku: 'WRD-UVG-40',
+    thumbnail:
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192745/products/uv-1.webp',
+    images: [
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192745/products/uv-1.webp',
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192747/products/uv-2.jpg',
+    ],
+    video:
+      'https://res.cloudinary.com/xeu1nibg/video/upload/v1796194756/products/videos/uv.mp4',
+  },
+  {
+    title: 'Bowie WM02 TWS Bluetooth 5.3',
+    description:
+      'Earbuds TWS ukuran mini dengan tutup case transparan dan koneksi Bluetooth 5.3. Total pemakaian sampai 25 jam bareng charging case, isi ulang pakai kabel Type-C.',
+    price: 179,
+    discountPercentage: 15,
+    rating: 4.8,
+    stock: 31,
+    brand: 'Baseus',
+    category: 'electronics',
+    sku: 'BS-WM02-BLK',
+    thumbnail:
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192706/products/bowie-1.jpg',
+    images: [
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192706/products/bowie-1.jpg',
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192707/products/bowie-2.jpg',
+    ],
+    video:
+      'https://res.cloudinary.com/xeu1nibg/video/upload/v1796194777/products/videos/bowie.mp4',
+  },
+  {
+    title: 'M331 Silent Plus Wireless Mouse',
+    description:
+      'Mouse wireless dengan klik senyap buat kerja di kantor atau kafe. Bentuk ergonomis khusus tangan kanan, sudah termasuk receiver USB Nano dan 1 baterai AA di dalam dus.',
+    price: 195,
+    rating: 4.9,
+    stock: 22,
+    brand: 'Logitech',
+    category: 'electronics',
+    sku: 'LGT-M331-SP',
+    thumbnail:
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192727/products/m331-1.png',
+    images: [
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192727/products/m331-1.png',
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192729/products/m331-2.png',
+    ],
+    video:
+      'https://res.cloudinary.com/xeu1nibg/video/upload/v1796194822/products/videos/m331.mp4',
+  },
+  {
+    title: 'Kabel Data USB-C to USB-C 100W 1.5m',
+    description:
+      'Kabel braided nilon panjang 1,5 meter support PD fast charging sampai 100W (20V/5A). Aman buat ngecas laptop Type-C, tablet, maupun HP, transfer data hingga 480Mbps.',
+    price: 79,
+    rating: 4.7,
+    stock: 58,
+    brand: 'Ugreen',
+    category: 'electronics',
+    sku: 'UGR-CC100-15',
+    thumbnail:
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192718/products/kabel-1.png',
+    images: [
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192718/products/kabel-1.png',
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192720/products/kabel-2.jpg',
+    ],
+    video:
+      'https://res.cloudinary.com/xeu1nibg/video/upload/v1796194799/products/videos/kabel.mp4',
+  },
+  {
+    title: 'Kaos Polos Heavyweight 24s Putih',
+    description:
+      'Kaos polos katun combed 24s gramasi agak tebal, potongan regular fit dan kerah rib yang nggak gampang melar setelah dicuci.',
+    price: 69,
+    rating: 4.6,
+    stock: 73,
+    brand: 'Aerostreet',
+    category: 'clothing',
+    sku: 'ARS-HW24-WHT',
+    thumbnail:
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192721/products/kaos-1.jpg',
+    images: [
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192721/products/kaos-1.jpg',
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192723/products/kaos-2.jpg',
+    ],
+    video:
+      'https://res.cloudinary.com/xeu1nibg/video/upload/v1796194809/products/videos/kaos.mp4',
+  },
+  {
+    title: 'Diario Lite 19L Daypack Black',
+    description:
+      'Ransel harian kapasitas 19 liter dari bahan polyester water-repellent. Ada kompartemen laptop sampai 14 inci, dua saku samping buat botol minum, dan saku depan beritsleting.',
+    price: 349,
+    rating: 4.8,
+    stock: 16,
+    brand: 'Eiger',
+    category: 'bags',
+    sku: 'EGR-DR19-BLK',
+    thumbnail:
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192709/products/diario-1.jpg',
+    images: [
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192709/products/diario-1.jpg',
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192710/products/diario-2.jpg',
+    ],
+    video:
+      'https://res.cloudinary.com/xeu1nibg/video/upload/v1796194786/products/videos/diario.mp4',
+  },
+  {
+    title: 'Kashiwa Travel Pouch 3L',
+    description:
+      'Tas selempang ringkas ukuran 3 liter pakai bahan duralite nylon yang ringan dan tahan percikan air. Muat dompet, HP, power bank, sampai paspor saat jalan.',
+    price: 139,
+    rating: 4.7,
+    stock: 38,
+    brand: 'Torch',
+    category: 'bags',
+    sku: 'TRC-KSW-01',
+    thumbnail:
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192725/products/kashiwa-1.jpg',
+    images: [
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192725/products/kashiwa-1.jpg',
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192726/products/kashiwa-2.jpg',
+    ],
+    video:
+      'https://res.cloudinary.com/xeu1nibg/video/upload/v1796194815/products/videos/kashiwa.mp4',
+  },
+  {
+    title: 'F-91W-1DG Digital Watch',
+    description:
+      'Jam tangan digital klasik strap resin hitam, bobotnya cuma 21 gram. Fitur stopwatch 1/100 detik, alarm harian, lampu LED hijau, dan tahan cipratan air.',
+    price: 239,
+    rating: 4.9,
+    stock: 14,
+    brand: 'Casio',
+    category: 'accessories',
+    sku: 'CAS-F91W-1DG',
+    thumbnail:
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192713/products/f-91w-1dg-1.jpg',
+    images: [
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192713/products/f-91w-1dg-1.jpg',
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192716/products/f-91w-1dg-2.jpg',
+    ],
+    video:
+      'https://res.cloudinary.com/xeu1nibg/video/upload/v1796194792/products/videos/f-91w-1dg.mp4',
+  },
+  {
+    title: 'Metro Mug Tumbler 475ml',
+    description:
+      'Tumbler stainless steel 304 kapasitas 475ml dinding ganda, bisa tahan panas atau dingin beberapa jam. Tutupnya model swing lock dan bagian bawah ada alas silikon antiselip.',
+    price: 249,
+    rating: 4.8,
+    stock: 29,
+    brand: 'LocknLock',
+    category: 'home',
+    sku: 'LNL-MTR-475',
+    thumbnail:
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192731/products/metro-1.jpg',
+    images: [
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192731/products/metro-1.jpg',
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192733/products/metro-2.jpg',
+    ],
+    video:
+      'https://res.cloudinary.com/xeu1nibg/video/upload/v1796194829/products/videos/metro.mp4',
+  },
+  {
+    title: 'Tolak Angin Cair Madu Box 12 Sachet',
+    description:
+      '1 kotak isi 12 sachet @15ml. Obat herbal terstandar dengan jahe, adas, daun mint, dan madu untuk bantu meredakan gejala masuk angin dan kecapekan.',
+    price: 48,
+    rating: 5,
+    stock: 112,
+    brand: 'Sido Muncul',
+    category: 'health',
+    sku: 'SM-TLK-12S',
+    thumbnail:
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192735/products/tolak-1.jpg',
+    images: [
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192735/products/tolak-1.jpg',
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192737/products/tolak-2.png',
+    ],
+    video:
+      'https://res.cloudinary.com/xeu1nibg/video/upload/v1796194836/products/videos/tolak.mp4',
+  },
+  {
+    title: 'UNO Card Classic Original',
+    description:
+      'Permainan kartu UNO edisi klasik isi 108 kartu lengkap termasuk kartu Wild dan Draw Four. Cocok dimainkan 2-10 orang buat kumpul bareng teman atau keluarga.',
+    price: 55,
+    rating: 4.7,
+    stock: 41,
+    brand: 'Mattel',
+    category: 'toys',
+    sku: 'MTL-UNO-CLS',
+    thumbnail:
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192739/products/uno-1.jpg',
+    images: [
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192739/products/uno-1.jpg',
+      'https://res.cloudinary.com/xeu1nibg/image/upload/v1796192743/products/uno-2.jpg',
+    ],
+    video:
+      'https://res.cloudinary.com/xeu1nibg/video/upload/v1796194849/products/videos/uno.mp4',
+  },
 ];
 
 // Seed database
