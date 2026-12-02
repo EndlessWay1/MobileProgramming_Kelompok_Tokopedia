@@ -250,6 +250,23 @@ class _CheckoutPageState extends State<CheckoutPage> {
         .then((_) => NotificationController.instance.refreshUnreadCount())
         .catchError((_) {});
 
+        final namaToko = items.isNotEmpty && items.first.brand.isNotEmpty
+        ? '${items.first.brand} Official'
+        : 'BuyBuy Store';
+
+    NotificationService.createNotification(
+          username: username,
+          storeName: 'BuyBuy Pay',
+          title: 'Pembayaran Berhasil',
+          message:
+              'Pembayaran sebesar Rp ${formatRp(totalBayar)} ke $namaToko telah berhasil diproses menggunakan Saldo.',
+          category: NotificationCategory.finance,
+          relatedEntityType: 'order',
+          relatedEntityId: order.id,
+        )
+        .then((_) => NotificationController.instance.refreshUnreadCount())
+        .catchError((_) {});
+
     // Mengurangi saldo koin yang kepakai buat potongan harga
     final coin = CoinController.instance;
     final potongan = coin.discountFor(getTotal());
