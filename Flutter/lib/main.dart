@@ -6,6 +6,7 @@ import 'package:aplikasi_tokped/features/coin/data/coin_controller.dart';
 import 'package:aplikasi_tokped/features/cart/data/cart_controller.dart';
 import 'package:aplikasi_tokped/features/favorite/data/favorite_controller.dart';
 import 'package:aplikasi_tokped/features/profile/data/profile_photo_controller.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,6 +27,18 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'BuyBuy',
+      builder: (context, child) => SkeletonizerConfig(
+        data: const SkeletonizerConfigData(
+          effect: ShimmerEffect(
+            baseColor: Color(0xFFDDEBE4),
+            highlightColor: Color(0xFFF1F8F4),
+            duration: Duration(milliseconds: 1400),
+          ),
+          containersColor: Color(0xFFEAF4EF),
+          justifyMultiLineText: true,
+        ),
+        child: child!,
+      ),
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
