@@ -20,6 +20,7 @@ const allowedCategories = [
 const filterNotifications = async (req, res) => {
   try {
     const category = req.query.category || 'all';
+    const username = req.query.username;
 
     // validasi kategori
     if (
@@ -43,6 +44,7 @@ const filterNotifications = async (req, res) => {
     const notifications = await getNotifications({
       category: category === 'all' ? undefined : category,
       limit,
+      username,
     });
 
     return res.status(200).json({
@@ -63,7 +65,7 @@ const filterNotifications = async (req, res) => {
 // GET jumlah notifikasi yang belum dibaca
 const findUnreadCount = async (req, res) => {
   try {
-    const count = await getUnreadCount();
+    const count = await getUnreadCount(req.query.username);
 
     return res.status(200).json({
       success: true,
@@ -118,7 +120,8 @@ const readNotification = async (req, res) => {
 // PATCH semua notifikasi menjadi sudah dibaca
 const readAllNotifications = async (req, res) => {
   try {
-    const result = await markAllNotificationsAsRead();
+    const username = req.body?.username || req.query?.username;
+    const result = await markAllNotificationsAsRead(username);
 
     return res.status(200).json({
       success: true,
@@ -139,6 +142,7 @@ const readAllNotifications = async (req, res) => {
 const makeNotification = async(req, res) => {
   try {
     const {
+      username = null,
       storeName,
       title,
       message,
@@ -155,6 +159,7 @@ const makeNotification = async(req, res) => {
     }
 
     const notification = await createNotification({
+      username: username ? String(username).trim().toLowerCase() : null,
       storeName: storeName || 'Info Toko',
       title,
       message,

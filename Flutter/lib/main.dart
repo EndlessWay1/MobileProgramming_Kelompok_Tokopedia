@@ -26,7 +26,7 @@ class MyApp extends StatelessWidget {
     final baseText = GoogleFonts.plusJakartaSansTextTheme();
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Toko E-Commerce',
+      title: 'BuyBuy',
       builder: (context, child) => SkeletonizerConfig(
         data: const SkeletonizerConfigData(
           effect: ShimmerEffect(

@@ -1,9 +1,19 @@
 import 'package:flutter/foundation.dart';
+import 'package:aplikasi_tokped/features/profile/data/secure_storage.dart';
 import 'notification_data.dart';
 import 'notification_service.dart';
 
 class NotificationController extends ChangeNotifier{
-  NotificationController._();
+  NotificationController._(){
+
+  ProfileStorage.profileVersion.addListener(() {
+      _notifications = [];
+      _unreadCount = 0;
+      notifyListeners();
+      refreshUnreadCount();
+    });
+  }
+
   static final NotificationController instance = NotificationController._();
 
   List<NotificationData> _notifications = [];
