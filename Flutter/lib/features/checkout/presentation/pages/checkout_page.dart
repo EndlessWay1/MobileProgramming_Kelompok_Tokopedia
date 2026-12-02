@@ -10,6 +10,8 @@ import 'package:aplikasi_tokped/features/notification/data/notification_service.
 import 'package:aplikasi_tokped/features/profile/data/secure_storage.dart';
 import 'package:aplikasi_tokped/features/profile/presentation/pages/register_page.dart';
 import 'package:aplikasi_tokped/features/notification/presentation/widgets/notification_popup.dart';
+import 'package:aplikasi_tokped/features/voucher/data/voucher_controller.dart';
+import 'package:aplikasi_tokped/features/voucher/presentation/pages/widget/voucher_picker_sheet.dart';
 
 class CheckoutPage extends StatefulWidget {
   final List<CheckoutItem>? products;
@@ -63,11 +65,15 @@ class _CheckoutPageState extends State<CheckoutPage> {
     }
     loadUser();
     CoinController.instance.addListener(_onCoinChanged);
+    VoucherSelection.instance.addListener(_onCoinChanged);
+    VoucherCounter.instance.addListener(_onCoinChanged);
   }
 
   @override
   void dispose() {
     CoinController.instance.removeListener(_onCoinChanged);
+    VoucherSelection.instance.removeListener(_onCoinChanged);
+    VoucherCounter.instance.removeListener(_onCoinChanged);
     super.dispose();
   }
 
@@ -105,6 +111,15 @@ class _CheckoutPageState extends State<CheckoutPage> {
     return hasil;
   }
 
+  Map<String, int> getTotalPerKategori() {
+    final hasil = <String, int>{};
+    for (var item in items) {
+      final k = item.category.trim().toLowerCase();
+      hasil[k] = (hasil[k] ?? 0) + item.price * item.quantity;
+    }
+    return hasil;
+  }
+
   Duration getDurasiKurir(String namaKurir) {
     if (namaKurir == 'Instant') {
       return Duration(seconds: 30);
@@ -116,6 +131,26 @@ class _CheckoutPageState extends State<CheckoutPage> {
   }
 
   void bayarSekarang(int totalBayar, int totalQty) async {
+    final voucherList = VoucherSelection.instance.discounts(
+      getTotalPerKategori(),
+    );
+    final voucherDiscount = voucherList.fold<int>(0, (s, d) => s + d.amount);
+    final voucherApi = VoucherCounter.instance.api;
+    if (voucherList.isNotEmpty) {
+      try {
+        if (voucherApi == null)
+          throw Exception('Voucher belum siap, coba lagi');
+        await voucherApi.useVouchers([
+          for (final d in voucherList) d.voucher.id,
+        ]);
+      } catch (e) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+        );
+        return;
+      }
+    }
     var sekarang = DateTime.now();
     var durasi = getDurasiKurir(kurir);
 
@@ -147,18 +182,19 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
     //kirim notifikasi pesanan berhasil
     NotificationService.createNotification(
-      storeName: items.isNotEmpty && items.first.brand.isNotEmpty 
-        ? '${items.first.brand} Official'
-        : 'Info Pesanan', 
-      title: 'Pesanan berhasil dibuat!',
-      message: 'Pembayaran sebesar Rp ${formatRp(totalBayar)} untuk $totalQty barang berhasil. Kurir $kurir sedang menyiapkan pengiriman.', 
-      category: NotificationCategory.order,
-      imageUrl: items.isNotEmpty && items.first.thumbnail.isNotEmpty
-        ? items.first.thumbnail
-        : null,
-      relatedEntityType: 'order',
-      relatedEntityId: order.id,
-      )
+          storeName: items.isNotEmpty && items.first.brand.isNotEmpty
+              ? '${items.first.brand} Official'
+              : 'Info Pesanan',
+          title: 'Pesanan berhasil dibuat!',
+          message:
+              'Pembayaran sebesar Rp ${formatRp(totalBayar)} untuk $totalQty barang berhasil. Kurir $kurir sedang menyiapkan pengiriman.',
+          category: NotificationCategory.order,
+          imageUrl: items.isNotEmpty && items.first.thumbnail.isNotEmpty
+              ? items.first.thumbnail
+              : null,
+          relatedEntityType: 'order',
+          relatedEntityId: order.id,
+        )
         .then((_) => NotificationController.instance.refreshUnreadCount())
         .catchError((_) {});
 
@@ -185,17 +221,16 @@ class _CheckoutPageState extends State<CheckoutPage> {
       ),
     );
     InAppNotificationPopup.show(
-    context,
-    storeName: items.isNotEmpty && items.first.brand.isNotEmpty
-      ? '${items.first.brand} Official'
-      : 'Info Pesanan',
+      context,
+      storeName: items.isNotEmpty && items.first.brand.isNotEmpty
+          ? '${items.first.brand} Official'
+          : 'Info Pesanan',
       title: 'Pesanan berhasil dibuat!',
-      message: 'Pembayaran Rp ${formatRp(totalBayar)} untuk $totalQty barang berhasil. Cek detailnya pada notifikasi.',
+      message:
+          'Pembayaran Rp ${formatRp(totalBayar)} untuk $totalQty barang berhasil. Cek detailnya pada notifikasi.',
       icon: Icons.local_shipping_outlined,
-  );
-}
-
-
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -209,9 +244,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
     }
 
     int subtotal = getTotal();
+    final voucherList = VoucherSelection.instance.discounts(
+      getTotalPerKategori(),
+    );
+    int voucherDiscount = voucherList.fold(0, (s, d) => s + d.amount);
     final coin = CoinController.instance;
-    int coinDiscount = coin.discountFor(subtotal);
-    int totalBayar = subtotal - coinDiscount + ongkir;
+    // koin mengurangi sisa belanja setelah voucher
+    int coinDiscount = coin.discountFor(subtotal - voucherDiscount);
+    int totalBayar = subtotal - voucherDiscount - coinDiscount + ongkir;
     int totalQty = 0;
     for (var x in items) {
       totalQty += x.quantity;
@@ -354,11 +394,41 @@ class _CheckoutPageState extends State<CheckoutPage> {
                           ),
                         ),
                         SizedBox(height: 6),
+                        VoucherSelectRow(categoryTotals: getTotalPerKategori()),
+                        for (var d in voucherList)
+                          Padding(
+                            padding: EdgeInsets.only(top: 4),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('Voucher ${d.voucher.category}'),
+                                    Text(
+                                      '${d.voucher.discountPercent}% x Rp ${formatRp(d.base)}',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.grey[600],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Text(
+                                  '- Rp ${formatRp(d.amount)}',
+                                  style: TextStyle(color: AppColors.deepGreen),
+                                ),
+                              ],
+                            ),
+                          ),
+                        SizedBox(height: 6),
                         Row(
                           children: [
                             CoinIcon(size: 22),
                             SizedBox(width: 8),
-                            Expanded(child: Text('Pakai koin (${coin.balance})')),
+                            Expanded(
+                              child: Text('Pakai koin (${coin.balance})'),
+                            ),
                             Switch(
                               value: coin.useCoins,
                               activeColor: AppColors.deepGreen,

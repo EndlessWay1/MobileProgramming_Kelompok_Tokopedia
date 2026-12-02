@@ -7,6 +7,8 @@ import 'package:aplikasi_tokped/features/profile/data/secure_storage.dart';
 import 'package:aplikasi_tokped/features/profile/presentation/pages/register_page.dart';
 import 'package:aplikasi_tokped/features/coin/data/coin_controller.dart';
 import 'package:aplikasi_tokped/features/coin/presentation/widgets/coin_icon.dart';
+import 'package:aplikasi_tokped/features/voucher/data/voucher_controller.dart';
+import 'package:aplikasi_tokped/features/voucher/presentation/pages/widget/voucher_picker_sheet.dart';
 
 class CartPage extends StatelessWidget {
   const CartPage({super.key});
@@ -35,7 +37,12 @@ class CartPage extends StatelessWidget {
 
     // setiap isi keranjang berubah, halaman ini otomatis ikut ter-update
     return ListenableBuilder(
-      listenable: Listenable.merge([cart, CoinController.instance]),
+      listenable: Listenable.merge([
+        cart,
+        CoinController.instance,
+        VoucherSelection.instance,
+        VoucherCounter.instance,
+      ]),
       builder: (context, _) {
         return Scaffold(
           appBar: AppBar(
@@ -61,6 +68,7 @@ class CartPage extends StatelessWidget {
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    _buildVoucherRow(cart),
                     _buildCoinRow(cart),
                     _buildBottomBar(context, cart),
                   ],
@@ -219,11 +227,29 @@ class CartPage extends StatelessWidget {
     );
   }
 
+  Widget _buildVoucherRow(CartController cart) {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.fromLTRB(16, 6, 8, 0),
+      child: VoucherSelectRow(categoryTotals: cart.selectedTotalByCategory),
+    );
+  }
+
+  // total akhir = harga barang - voucher, lalu dikurangi koin
+  int _finalTotal(CartController cart) {
+    final afterVoucher =
+        cart.selectedTotal * 1000 -
+        VoucherSelection.instance.totalDiscount(cart.selectedTotalByCategory);
+    return afterVoucher - CoinController.instance.discountFor(afterVoucher);
+  }
+
   // baris "Pakai koin" di atas bar checkout
   Widget _buildCoinRow(CartController cart) {
     final coin = CoinController.instance;
     // harga di keranjang satuannya ribuan, jadi dikali 1000 ke rupiah
-    final subtotal = cart.selectedTotal * 1000;
+    final subtotal =
+        cart.selectedTotal * 1000 -
+        VoucherSelection.instance.totalDiscount(cart.selectedTotalByCategory);
     final discount = coin.discountFor(subtotal);
 
     return Container(
@@ -305,7 +331,7 @@ class CartPage extends StatelessWidget {
                   ),
                   Text(
                     // total sudah dipotong koin (kalau switch koin nyala)
-                    'Rp ${formatRp(cart.selectedTotal * 1000 - CoinController.instance.discountFor(cart.selectedTotal * 1000))}',
+                    'Rp ${formatRp(_finalTotal(cart))}',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -336,6 +362,7 @@ class CartPage extends StatelessWidget {
                                 brand: e.item.brand,
                                 thumbnail: e.item.thumbnail,
                                 quantity: e.quantity,
+                                category: e.item.category,
                               ),
                             )
                             .toList();
@@ -350,9 +377,8 @@ class CartPage extends StatelessWidget {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => CheckoutPage(
-                                        products: checkoutItems,
-                                      ),
+                                      builder: (context) =>
+                                          CheckoutPage(products: checkoutItems),
                                     ),
                                   );
                                 },
@@ -366,9 +392,8 @@ class CartPage extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => CheckoutPage(
-                              products: checkoutItems,
-                            ),
+                            builder: (context) =>
+                                CheckoutPage(products: checkoutItems),
                           ),
                         );
                       }

@@ -28,6 +28,7 @@ class _HomePromoSectionState extends State<HomePromoSection> {
     super.initState();
     _wasLoggedIn = CoinController.instance.isLoggedIn;
     CoinController.instance.addListener(_onAuthChanged);
+    VoucherCounter.instance.api = widget.api;
     if (_wasLoggedIn) VoucherCounter.instance.refresh(widget.api);
   }
 

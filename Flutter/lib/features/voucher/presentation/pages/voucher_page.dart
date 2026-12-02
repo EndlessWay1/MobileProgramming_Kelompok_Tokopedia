@@ -26,12 +26,7 @@ class _VoucherPageState extends State<VoucherPage> {
   Timer? _timer;
   DateTime? _lastSpin;
 
-  Duration get _remaining {
-    final last = _lastSpin;
-    if (last == null) return Duration.zero;
-    final left = SpinCooldown.cooldown - DateTime.now().difference(last);
-    return left.isNegative ? Duration.zero : left;
-  }
+    Duration get _remaining => SpinCooldown.remaining(_lastSpin);
 
   @override
   void initState() {

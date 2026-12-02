@@ -5,25 +5,29 @@ import 'package:http/http.dart' as http;
 import 'package:aplikasi_tokped/features/profile/data/secure_storage.dart';
 import 'voucher.dart';
 
+// Jumlah & daftar voucher aktif milik user, dipakai homepage, cart, checkout
 class VoucherCounter extends ChangeNotifier {
   VoucherCounter._();
   static final VoucherCounter instance = VoucherCounter._();
 
-  int _count = 0;
-  int get count => _count;
+  VoucherApi? api;
+
+  List<Voucher> _active = [];
+  List<Voucher> get active => List.unmodifiable(_active);
+  int get count => _active.length;
 
   void setFromList(List<Voucher> list) {
     final now = DateTime.now();
-    final active =
-        list.where((v) => v.status == 'unused' && v.expiresAt.isAfter(now)).length;
-    if (active == _count) return;
-    _count = active;
+    _active = list
+        .where((v) => v.status == 'unused' && v.expiresAt.isAfter(now))
+        .toList();
+    VoucherSelection.instance.prune(_active);
     notifyListeners();
   }
 
   void reset() {
-    if (_count == 0) return;
-    _count = 0;
+    _active = [];
+    VoucherSelection.instance.clear();
     notifyListeners();
   }
 
@@ -35,16 +39,75 @@ class VoucherCounter extends ChangeNotifier {
   }
 }
 
-class AlreadySpunException implements Exception {
-  final String message;
-  AlreadySpunException(this.message);
+class VoucherDiscount {
+  final Voucher voucher;
+  final int base; 
+  final int amount; 
+  VoucherDiscount(this.voucher, this.base, this.amount);
+}
+
+// Voucher yang dipilih user (1 voucher 1 kategori)
+class VoucherSelection extends ChangeNotifier {
+  VoucherSelection._();
+  static final VoucherSelection instance = VoucherSelection._();
+
+  final Map<String, Voucher> _byCategory = {};
+
+  static String key(String category) => category.trim().toLowerCase();
+
+  bool isSelected(Voucher v) => _byCategory[key(v.category)]?.id == v.id;
+
+  void toggle(Voucher v) {
+    final k = key(v.category);
+    if (isSelected(v)) {
+      _byCategory.remove(k);
+    } else {
+      _byCategory[k] = v;
+    }
+    notifyListeners();
+  }
+
+  void clear() {
+    if (_byCategory.isEmpty) return;
+    _byCategory.clear();
+    notifyListeners();
+  }
+
+  void prune(List<Voucher> active) {
+    final ids = active.map((v) => v.id).toSet();
+    _byCategory.removeWhere((_, v) => !ids.contains(v.id));
+  }
+
+  List<VoucherDiscount> discounts(Map<String, int> categoryTotals) {
+    final result = <VoucherDiscount>[];
+    _byCategory.forEach((k, v) {
+      final base = categoryTotals[k] ?? 0;
+      if (base <= 0) return;
+      result.add(VoucherDiscount(v, base, base * v.discountPercent ~/ 100));
+    });
+    return result;
+  }
+
+  int totalDiscount(Map<String, int> categoryTotals) =>
+      discounts(categoryTotals).fold(0, (s, d) => s + d.amount);
 }
 
 class SpinCooldown {
   SpinCooldown._();
 
-  static const Duration cooldown = Duration(days: 1);
   static const _storage = FlutterSecureStorage();
+
+  static Duration remaining(DateTime? last) {
+    if (last == null) return Duration.zero;
+    const wib = Duration(hours: 7);
+    final now = DateTime.now().toUtc().add(wib);
+    final lastWib = last.toUtc().add(wib);
+    final sameDay = now.year == lastWib.year &&
+        now.month == lastWib.month &&
+        now.day == lastWib.day;
+    if (!sameDay) return Duration.zero;
+    return DateTime.utc(now.year, now.month, now.day + 1).difference(now);
+  }
 
   static Future<String> _key() async {
     final username = (await ProfileStorage.getUsername())?.trim() ?? '';
@@ -59,6 +122,11 @@ class SpinCooldown {
   static Future<void> save(DateTime time) async {
     await _storage.write(key: await _key(), value: time.toIso8601String());
   }
+}
+
+class AlreadySpunException implements Exception {
+  final String message;
+  AlreadySpunException(this.message);
 }
 
 class VoucherApi {
@@ -107,5 +175,18 @@ class VoucherApi {
     return (jsonDecode(res.body)['vouchers'] as List)
         .map((e) => Voucher.fromJson(e))
         .toList();
+  }
+
+  Future<void> useVouchers(List<String> ids) async {
+    final res = await _send(
+      (h) => http.post(
+        Uri.parse('$baseUrl/vouchers/use'),
+        headers: h,
+        body: jsonEncode({'voucherIds': ids}),
+      ),
+    );
+    if (res.statusCode != 200) {
+      throw Exception(jsonDecode(res.body)['message'] ?? 'Gagal memakai voucher');
+    }
   }
 }
