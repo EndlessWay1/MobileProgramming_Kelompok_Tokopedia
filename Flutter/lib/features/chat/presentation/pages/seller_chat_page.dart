@@ -22,7 +22,6 @@ class _SellerChatPageState extends State<SellerChatPage> {
 
   static const List<String> _quickQuestions = [
     'Apakah stok masih ada?',
-    'Bisa nego harga?',
     'Spesifikasi produknya apa?',
     'Pengiriman berapa lama?',
   ];
