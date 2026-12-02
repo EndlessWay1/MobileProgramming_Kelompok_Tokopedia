@@ -6,12 +6,8 @@ import 'package:http/http.dart' as http;
 import 'package:aplikasi_tokped/config.dart';
 import 'package:aplikasi_tokped/features/profile/data/secure_storage.dart';
 
-// Menghubungkan akun lokal (RegisterPage / ProfileStorage) ke akun di backend.
-// Tidak ada halaman login baru: saat voucher butuh token, akun lokal yang
-// sudah ada otomatis di-login (atau didaftarkan sekali) ke backend.
 class AuthController {
   AuthController._() {
-    // login / logout / daftar ulang -> token lama tidak berlaku lagi
     ProfileStorage.profileVersion.addListener(_onProfileChanged);
   }
   static final AuthController instance = AuthController._();
@@ -28,13 +24,11 @@ class AuthController {
     _storage.delete(key: _kToken);
   }
 
-  // Dibuang kalau server menolak token (mis. sudah tidak valid)
   Future<void> invalidate() async {
     _token = null;
     await _storage.delete(key: _kToken);
   }
 
-  // Token untuk header Authorization. null kalau belum punya akun lokal.
   Future<String?> getToken() {
     final running = _pending;
     if (running != null) return running;
@@ -56,7 +50,6 @@ class AuthController {
     final password = await _storage.read(key: 'password') ?? '';
     if (username.isEmpty || email.isEmpty || password.isEmpty) return null;
 
-    // 1) coba login; 2) kalau akunnya belum ada di backend, daftarkan
     token = await _request('login', {'email': email, 'password': password});
     token ??= await _request('register', {
       'name': username,

@@ -12,6 +12,8 @@ import 'package:aplikasi_tokped/features/profile/presentation/pages/register_pag
 import 'package:aplikasi_tokped/features/notification/presentation/widgets/notification_popup.dart';
 import 'package:aplikasi_tokped/features/voucher/data/voucher_controller.dart';
 import 'package:aplikasi_tokped/features/voucher/presentation/pages/widget/voucher_picker_sheet.dart';
+import 'package:aplikasi_tokped/features/wallet/data/wallet_controller.dart';
+import 'package:aplikasi_tokped/features/wallet/presentation/pages/topup_page.dart';
 
 class CheckoutPage extends StatefulWidget {
   final List<CheckoutItem>? products;
@@ -45,6 +47,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   bool isLoading = true;
   String username = '';
   String alamat = '';
+  bool _paying = false;
 
   @override
   void initState() {
@@ -67,6 +70,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
     CoinController.instance.addListener(_onCoinChanged);
     VoucherSelection.instance.addListener(_onCoinChanged);
     VoucherCounter.instance.addListener(_onCoinChanged);
+    WalletController.instance.addListener(_onCoinChanged);
+    WalletController.instance.refresh();
   }
 
   @override
@@ -74,6 +79,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     CoinController.instance.removeListener(_onCoinChanged);
     VoucherSelection.instance.removeListener(_onCoinChanged);
     VoucherCounter.instance.removeListener(_onCoinChanged);
+    WalletController.instance.removeListener(_onCoinChanged);
     super.dispose();
   }
 
@@ -130,7 +136,36 @@ class _CheckoutPageState extends State<CheckoutPage> {
     }
   }
 
+  Future<void> _keTopUp() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const TopUpPage()),
+    );
+    if (mounted) WalletController.instance.refresh();
+  }
+
   void bayarSekarang(int totalBayar, int totalQty) async {
+    if (_paying) return;
+    setState(() => _paying = true);
+    try {
+      await _prosesBayar(totalBayar, totalQty);
+    } finally {
+      if (mounted) setState(() => _paying = false);
+    }
+  }
+
+  Future<void> _prosesBayar(int totalBayar, int totalQty) async {
+    // cek saldo terbaru dulu sebelum voucher kepakai
+    final wallet = WalletController.instance;
+    final ok = await wallet.refresh();
+    if (!mounted) return;
+    if (ok && wallet.balance < totalBayar) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Saldo tidak cukup, silakan top up dulu')),
+      );
+      return;
+    }
+
     final voucherList = VoucherSelection.instance.discounts(
       getTotalPerKategori(),
     );
@@ -151,6 +186,22 @@ class _CheckoutPageState extends State<CheckoutPage> {
         return;
       }
     }
+    // potong saldo
+    try {
+      await wallet.pay(
+        totalBayar,
+        description: items.length == 1
+            ? 'Pembelian ${items.first.title}'
+            : 'Pembelian $totalQty barang',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+      );
+      return;
+    }
+
     var sekarang = DateTime.now();
     var durasi = getDurasiKurir(kurir);
 
@@ -256,6 +307,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
     for (var x in items) {
       totalQty += x.quantity;
     }
+    final wallet = WalletController.instance;
+    final saldoCukup = !wallet.loaded || wallet.balance >= totalBayar;
+    final kurang = totalBayar - wallet.balance;
 
     return Scaffold(
       backgroundColor: AppColors.paleMint,
@@ -473,6 +527,54 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       ],
                     ),
                   ),
+                  SizedBox(height: 12),
+                  Container(
+                    padding: EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.account_balance_wallet_rounded,
+                              size: 20,
+                              color: AppColors.deepGreen,
+                            ),
+                            SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Saldo Saya',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                            Text(
+                              wallet.loaded
+                                  ? 'Rp ${formatRp(wallet.balance)}'
+                                  : 'Memuat...',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.deepGreen,
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (!saldoCukup) ...[
+                          SizedBox(height: 6),
+                          Text(
+                            'Saldo kurang Rp ${formatRp(kurang)}. Top up dulu untuk melanjutkan.',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: Color(0xFFE53935),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                   SizedBox(height: 10),
                 ],
               ),
@@ -510,10 +612,21 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     backgroundColor: AppColors.deepGreen,
                     foregroundColor: Colors.white,
                   ),
-                  onPressed: () {
-                    bayarSekarang(totalBayar, totalQty);
-                  },
-                  child: Text('Bayar Sekarang'),
+                  onPressed: _paying
+                      ? null
+                      : (saldoCukup
+                            ? () => bayarSekarang(totalBayar, totalQty)
+                            : _keTopUp),
+                  child: _paying
+                      ? SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Text(saldoCukup ? 'Bayar Sekarang' : 'Top Up Saldo'),
                 ),
               ],
             ),
