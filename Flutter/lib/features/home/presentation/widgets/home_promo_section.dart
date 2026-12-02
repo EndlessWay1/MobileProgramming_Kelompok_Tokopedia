@@ -2,16 +2,51 @@ import 'package:flutter/material.dart';
 import 'package:aplikasi_tokped/core/app_colors.dart';
 import 'package:aplikasi_tokped/features/coin/data/coin_controller.dart';
 import 'package:aplikasi_tokped/features/coin/presentation/widgets/coin_icon.dart';
+import 'package:aplikasi_tokped/features/voucher/data/voucher_controller.dart';
 
-class HomePromoSection extends StatelessWidget {
+class HomePromoSection extends StatefulWidget {
   final VoidCallback onTapCoin;
   final VoidCallback onTapVoucher;
+  final VoucherApi api;
 
   const HomePromoSection({
     super.key,
     required this.onTapCoin,
     required this.onTapVoucher,
+    required this.api,
   });
+
+  @override
+  State<HomePromoSection> createState() => _HomePromoSectionState();
+}
+
+class _HomePromoSectionState extends State<HomePromoSection> {
+  bool _wasLoggedIn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _wasLoggedIn = CoinController.instance.isLoggedIn;
+    CoinController.instance.addListener(_onAuthChanged);
+    if (_wasLoggedIn) VoucherCounter.instance.refresh(widget.api);
+  }
+
+  @override
+  void dispose() {
+    CoinController.instance.removeListener(_onAuthChanged);
+    super.dispose();
+  }
+
+  void _onAuthChanged() {
+    final loggedIn = CoinController.instance.isLoggedIn;
+    if (loggedIn == _wasLoggedIn) return;
+    _wasLoggedIn = loggedIn;
+    if (loggedIn) {
+      VoucherCounter.instance.refresh(widget.api);
+    } else {
+      VoucherCounter.instance.reset();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +112,7 @@ class HomePromoSection extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               ElevatedButton(
-                onPressed: onTapVoucher,
+                onPressed: widget.onTapVoucher,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.mintAccent,
                   foregroundColor: AppColors.darkPine,
@@ -99,9 +134,12 @@ class HomePromoSection extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // baris quick access koin & voucher
         ListenableBuilder(
-          listenable: CoinController.instance,
+
+          listenable: Listenable.merge([
+            CoinController.instance,
+            VoucherCounter.instance,
+          ]),
           builder: (context, _) {
             final coin = CoinController.instance;
             final showCoinBadge = !coin.isLoggedIn || coin.canCheckIn;
@@ -115,7 +153,7 @@ class HomePromoSection extends StatelessWidget {
                     title: 'Klaim Koin',
                     subtitle: '${coin.balance} koin',
                     showBadge: showCoinBadge,
-                    onTap: onTapCoin,
+                    onTap: widget.onTapCoin,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -135,9 +173,9 @@ class HomePromoSection extends StatelessWidget {
                       ),
                     ),
                     title: 'Voucher',
-                    subtitle: 'Spinwheel',
+                    subtitle: '${VoucherCounter.instance.count} voucher',
                     showBadge: showVoucherBadge,
-                    onTap: onTapVoucher,
+                    onTap: widget.onTapVoucher,
                   ),
                 ),
               ],

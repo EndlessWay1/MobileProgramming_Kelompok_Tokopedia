@@ -5,11 +5,56 @@ import 'package:aplikasi_tokped/features/profile/presentation/pages/register_pag
 import 'package:aplikasi_tokped/features/voucher/data/voucher_controller.dart';
 import 'package:aplikasi_tokped/features/voucher/presentation/pages/voucher_page.dart';
 
-class VoucherBar extends StatelessWidget {
+class VoucherBar extends StatefulWidget {
   final VoucherApi api;
   const VoucherBar({super.key, required this.api});
 
-  void _open(BuildContext context) {
+  @override
+  State<VoucherBar> createState() => _VoucherBarState();
+}
+
+class _VoucherBarState extends State<VoucherBar> {
+  // jumlah voucher yang masih bisa dipakai
+  int _count = 0;
+  bool _wasLoggedIn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _wasLoggedIn = CoinController.instance.isLoggedIn;
+    CoinController.instance.addListener(_onAuthChanged);
+    if (_wasLoggedIn) _loadCount();
+  }
+
+  @override
+  void dispose() {
+    CoinController.instance.removeListener(_onAuthChanged);
+    super.dispose();
+  }
+
+  void _onAuthChanged() {
+    final loggedIn = CoinController.instance.isLoggedIn;
+    if (loggedIn == _wasLoggedIn) return;
+    _wasLoggedIn = loggedIn;
+    if (loggedIn) {
+      _loadCount();
+    } else if (mounted) {
+      setState(() => _count = 0);
+    }
+  }
+
+  Future<void> _loadCount() async {
+    try {
+      final list = await widget.api.myVouchers();
+      final now = DateTime.now();
+      final active = list
+          .where((v) => v.status == 'unused' && v.expiresAt.isAfter(now))
+          .length;
+      if (mounted) setState(() => _count = active);
+    } catch (_) {}
+  }
+
+  Future<void> _open() async {
     // Harus Log In sebelum Spinwheel
     if (!CoinController.instance.isLoggedIn) {
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -29,10 +74,11 @@ class VoucherBar extends StatelessWidget {
       return;
     }
 
-    Navigator.push(
+    await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => VoucherPage(api: api)),
+      MaterialPageRoute(builder: (_) => VoucherPage(api: widget.api)),
     );
+    if (mounted) _loadCount();
   }
 
   @override
@@ -45,7 +91,7 @@ class VoucherBar extends StatelessWidget {
         return Material(
           color: Colors.white,
           child: InkWell(
-            onTap: () => _open(context),
+            onTap: _open,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Row(
@@ -95,7 +141,7 @@ class VoucherBar extends StatelessWidget {
                           ],
                         ),
                         Text(
-                          'Spinwheel',
+                          '$_count voucher',
                           style: TextStyle(
                             fontSize: 12,
                             color: Colors.grey.shade700,
