@@ -222,10 +222,10 @@ const itemsData = [
     category: 'toys',
     sku: 'PPB-40',
     thumbnail:
-      'https://res.cloudinary.com/gsf35r1h/image/upload/v1795164270/images.jpg',
+      'https://res.cloudinary.com/gsf35r1h/image/upload/v1795353937/Screenshot_2026-11-22_202455.png',
     images: [
-      'https://res.cloudinary.com/gsf35r1h/image/upload/v1795164270/images.jpg',
-      'https://res.cloudinary.com/gsf35r1h/image/upload/v1795164224/hansaplast1.avif',
+      'https://res.cloudinary.com/gsf35r1h/image/upload/v1795353936/Screenshot_2026-11-22_202445.png',
+      'https://res.cloudinary.com/gsf35r1h/image/upload/v1795353937/Screenshot_2026-11-22_202455.png',
     ],
     video:
       'https://drive.google.com/uc?id=1fWlZMcvBC0owcFP1Pmi7un_56hRIlmmn&export=download',
