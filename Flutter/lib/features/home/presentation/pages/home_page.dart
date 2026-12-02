@@ -12,6 +12,7 @@ import 'package:aplikasi_tokped/features/search/data/search_history_controller.d
 import 'package:aplikasi_tokped/features/voucher/data/voucher_controller.dart';
 import 'package:aplikasi_tokped/features/voucher/presentation/pages/voucher_page.dart';
 import 'package:aplikasi_tokped/models/shopping_item.dart';
+import 'package:aplikasi_tokped/features/auth/data/auth_controller.dart';
 import 'package:aplikasi_tokped/utils.dart';
 
 import '../widgets/home_category_chips.dart';
@@ -33,7 +34,8 @@ class _HomePageState extends State<HomePage> {
 
   late final VoucherApi voucherApi = VoucherApi(
     '${AppConfig.baseUrl}/api',
-    () async => null,
+    AuthController.instance.getToken,
+    onUnauthorized: AuthController.instance.invalidate,
   );
 
   late Future<List<ShoppingItem>> _itemsFuture = fetchShoppingItem();
@@ -134,7 +136,10 @@ class _HomePageState extends State<HomePage> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
+          SnackBar(
+            content: Text(message),
+            duration: const Duration(seconds: 2),
+          ),
         );
       Navigator.push(
         context,
@@ -355,28 +360,28 @@ class _HomePageState extends State<HomePage> {
                                   mainAxisSpacing: 12,
                                   childAspectRatio: 0.59,
                                 ),
-                            delegate: SliverChildBuilderDelegate(
-                              (context, index) {
-                                final item = products[index];
-                                return HomeProductCard(
-                                  item: item,
-                                  onTap: () {
-                                    SearchHistoryController.instance.add(_query);
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => ProductDetailPage(
-                                          product: _toDetail(item),
-                                          shoppingItem: item,
-                                        ),
+                            delegate: SliverChildBuilderDelegate((
+                              context,
+                              index,
+                            ) {
+                              final item = products[index];
+                              return HomeProductCard(
+                                item: item,
+                                onTap: () {
+                                  SearchHistoryController.instance.add(_query);
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => ProductDetailPage(
+                                        product: _toDetail(item),
+                                        shoppingItem: item,
                                       ),
-                                    );
-                                  },
-                                  onAddToCart: () => _addToCart(item),
-                                );
-                              },
-                              childCount: products.length,
-                            ),
+                                    ),
+                                  );
+                                },
+                                onAddToCart: () => _addToCart(item),
+                              );
+                            }, childCount: products.length),
                           ),
                         ),
                     ],
@@ -400,7 +405,10 @@ class _HomePageState extends State<HomePage> {
         style: const TextStyle(fontSize: 13.5, color: AppColors.darkPine),
         decoration: InputDecoration(
           hintText: 'Cari produk atau brand...',
-          hintStyle: const TextStyle(color: AppColors.mutedText, fontSize: 13.5),
+          hintStyle: const TextStyle(
+            color: AppColors.mutedText,
+            fontSize: 13.5,
+          ),
           prefixIcon: const Icon(
             Icons.search_rounded,
             color: AppColors.deepGreen,

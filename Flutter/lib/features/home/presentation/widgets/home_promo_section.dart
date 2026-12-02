@@ -135,7 +135,7 @@ class HomePromoSection extends StatelessWidget {
                       ),
                     ),
                     title: 'Voucher',
-                    subtitle: 'Spinwheel harian',
+                    subtitle: 'Spinwheel',
                     showBadge: showVoucherBadge,
                     onTap: onTapVoucher,
                   ),

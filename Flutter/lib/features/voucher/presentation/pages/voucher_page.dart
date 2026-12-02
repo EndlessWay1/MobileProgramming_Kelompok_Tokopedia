@@ -112,7 +112,7 @@ class _VoucherPageState extends State<VoucherPage> {
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _spinning ? null : _spin,
-              child: Text(_spinning ? 'Memutar...' : 'Putar Sekarang'),
+              child: Text(_spinning ? 'Memutar...' : 'Putar'),
             ),
             const SizedBox(height: 24),
             Text('Voucher Saya', style: Theme.of(context).textTheme.titleMedium),
